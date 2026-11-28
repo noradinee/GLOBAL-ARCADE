@@ -1,42 +1,98 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   adminService,
   EngineStatus,
-  JobRecord,
-  AdminAnalytics,
-  EngineConfig,
+  TrafficAnalyticsData,
 } from '../services/adminService';
-import { inboxService } from '../services/inboxService';
 import { AdminHeader } from '../components/admin/AdminHeader';
-import { OverviewTab } from '../components/admin/OverviewTab';
-import { AutomationControlsTab } from '../components/admin/AutomationControlsTab';
-import { LivePipelineMonitorTab } from '../components/admin/LivePipelineMonitorTab';
-import { OwnerReviewCenterTab } from '../components/admin/OwnerReviewCenterTab';
-import { GameManagementTab } from '../components/admin/GameManagementTab';
-import { AnalyticsTab } from '../components/admin/AnalyticsTab';
 import { AdminLoginModal } from '../components/admin/AdminLoginModal';
+
+// Enterprise Site Management Tabs
+import { SiteExecutiveOverviewTab } from '../components/admin/SiteExecutiveOverviewTab';
+import { SiteGamesManagerTab } from '../components/admin/SiteGamesManagerTab';
+import { SeoMonetizationTab } from '../components/admin/SeoMonetizationTab';
+import { InboxAuditTab } from '../components/admin/InboxAuditTab';
+import { GoogleAnalyticsTab } from '../components/admin/GoogleAnalyticsTab';
+import { CouncilOperationsTab } from '../components/admin/CouncilOperationsTab';
+import { CouncilDeploymentTab } from '../components/admin/CouncilDeploymentTab';
+import { CouncilDecisionsTab } from '../components/admin/CouncilDecisionsTab';
+
 import {
-  Sliders,
-  Layers,
-  AlertTriangle,
-  Gamepad2,
-  BarChart3,
   LayoutDashboard,
+  Activity,
+  Gamepad2,
+  Globe2,
+  Mail,
+  Cpu,
+  Rocket,
+  Gavel,
 } from 'lucide-react';
 
+export type CouncilTabId =
+  | 'overview'
+  | 'analytics'
+  | 'catalog'
+  | 'seo'
+  | 'inbox'
+  | 'operations'
+  | 'deployments'
+  | 'decisions';
+
 export const AdminDashboardPage: React.FC = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
+
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
-  const [activeTab, setActiveTab] = useState<'overview' | 'automation' | 'monitor' | 'review' | 'games' | 'analytics'>('overview');
 
-  const [engineStatus, setEngineStatus] = useState<EngineStatus | null>(null);
-  const [jobs, setJobs] = useState<JobRecord[]>([]);
-  const [analytics, setAnalytics] = useState<AdminAnalytics | null>(null);
-  const [candidates, setCandidates] = useState<any[]>([]);
-  const [games, setGames] = useState<any[]>([]);
+  const getTabFromPath = (path: string): CouncilTabId => {
+    const segment = path.replace(/^\/(admin|owner)\/?/, '').split('/')[0];
+    const validTabs: CouncilTabId[] = [
+      'overview',
+      'analytics',
+      'catalog',
+      'seo',
+      'inbox',
+      'operations',
+      'deployments',
+      'decisions',
+    ];
+    if (validTabs.includes(segment as CouncilTabId)) {
+      return segment as CouncilTabId;
+    }
+    return 'overview';
+  };
+
+  const [activeTab, setActiveTab] = useState<CouncilTabId>(() => getTabFromPath(location.pathname));
+
+  useEffect(() => {
+    const tabFromUrl = getTabFromPath(location.pathname);
+    if (tabFromUrl !== activeTab) {
+      setActiveTab(tabFromUrl);
+    }
+  }, [location.pathname]);
+
+  const handleTabChange = (tabId: CouncilTabId) => {
+    setActiveTab(tabId);
+    navigate(tabId === 'overview' ? '/admin' : `/admin/${tabId}`);
+  };
+
+  // Real Site & Operational State
+  const [seoStatus, setSeoStatus] = useState<any>(null);
+  const [trafficAnalytics, setTrafficAnalytics] = useState<TrafficAnalyticsData | null>(null);
+  const [gamesList, setGamesList] = useState<any[]>([]);
+  const [contactMessages, setContactMessages] = useState<any[]>([]);
   const [auditLogs, setAuditLogs] = useState<any[]>([]);
-  const [isDiscovering, setIsDiscovering] = useState(false);
+  const [councilOperations, setCouncilOperations] = useState<any>(null);
+  const [councilDeployments, setCouncilDeployments] = useState<any>(null);
+  const [pendingDecisionsCount, setPendingDecisionsCount] = useState<number>(0);
 
-  // Check existing session
+  // Engine & SEO action states
+  const [engineStatus, setEngineStatus] = useState<EngineStatus | null>(null);
+  const [isDiscovering, setIsDiscovering] = useState(false);
+  const [actionLoading, setActionLoading] = useState<string | null>(null);
+  const [lastActionOutput, setLastActionOutput] = useState<string | null>(null);
+
   useEffect(() => {
     adminService.getSession().then((session) => {
       setIsAuthenticated(session.authenticated);
@@ -46,21 +102,43 @@ export const AdminDashboardPage: React.FC = () => {
   const refreshAllData = useCallback(async () => {
     if (!isAuthenticated) return;
     try {
-      const [st, jb, an, cd, gm, lg] = await Promise.all([
+      const [
+        seoRes,
+        trafficRes,
+        gamesRes,
+        contactRes,
+        auditRes,
+        opsRes,
+        deploymentsRes,
+        decisionsRes,
+        statusRes,
+      ] = await Promise.all([
+        adminService.getSeoStatus().catch(() => null),
+        adminService.getTrafficAnalytics('7d').catch(() => null),
+        adminService.getGames().catch(() => ({ games: [], count: 0 })),
+        adminService.getContactMessages().catch(() => ({ messages: [], count: 0 })),
+        adminService.getAuditLogs({ limit: 80 }).catch(() => ({ logs: [], count: 0 })),
+        adminService.getCouncilOperations().catch(() => null),
+        adminService.getCouncilDeployments().catch(() => null),
+        adminService.getDecisions().catch(() => ({ decisions: [] })),
         adminService.getEngineStatus().catch(() => null),
-        adminService.getJobs({ limit: 100 }).catch(() => ({ jobs: [] })),
-        adminService.getAnalytics().catch(() => null),
-        inboxService.fetchManifest().then(m => m.candidates).catch(() => []),
-        adminService.getGames().catch(() => ({ games: [] })),
-        adminService.getAuditLogs({ limit: 100 }).catch(() => ({ logs: [] })),
       ]);
 
-      if (st) setEngineStatus(st);
-      if (jb?.jobs) setJobs(jb.jobs);
-      if (an) setAnalytics(an);
-      if (cd) setCandidates(cd);
-      if (gm?.games) setGames(gm.games);
-      if (lg?.logs) setAuditLogs(lg.logs);
+      if (seoRes) setSeoStatus(seoRes);
+      if (trafficRes) setTrafficAnalytics(trafficRes);
+      if (gamesRes?.games) setGamesList(gamesRes.games);
+      if (contactRes?.messages) setContactMessages(contactRes.messages);
+      if (auditRes?.logs) setAuditLogs(auditRes.logs);
+      if (opsRes) setCouncilOperations(opsRes);
+      if (deploymentsRes) setCouncilDeployments(deploymentsRes);
+      if (statusRes) setEngineStatus(statusRes);
+
+      const decList = decisionsRes?.decisions || [];
+      setPendingDecisionsCount(
+        decList.filter(
+          (d: any) => d.status === 'PENDING_OWNER_REVIEW' || d.status === 'PENDING_OWNER_DECISION'
+        ).length
+      );
     } catch (err) {
       console.warn('Dashboard data fetch error:', err);
     }
@@ -69,7 +147,7 @@ export const AdminDashboardPage: React.FC = () => {
   useEffect(() => {
     if (isAuthenticated) {
       refreshAllData();
-      const interval = setInterval(refreshAllData, 4000);
+      const interval = setInterval(refreshAllData, 15000);
       return () => clearInterval(interval);
     }
   }, [isAuthenticated, refreshAllData]);
@@ -107,40 +185,30 @@ export const AdminDashboardPage: React.FC = () => {
     }
   };
 
-  const handleSaveConfig = async (updates: Partial<EngineConfig>) => {
-    await adminService.updateConfig(updates);
-    await refreshAllData();
+  const handleRegenerateSitemap = async () => {
+    setActionLoading('sitemap');
+    try {
+      const res = await adminService.regenerateSitemap();
+      setLastActionOutput(res.output || 'Sitemap regenerated.');
+      await refreshAllData();
+    } catch (err: any) {
+      setLastActionOutput(`Error: ${err.message}`);
+    } finally {
+      setActionLoading(null);
+    }
   };
 
-  const handleCancelJob = async (jobId: string) => {
-    await adminService.cancelJob(jobId);
-    await refreshAllData();
-  };
-
-  const handleRetryJob = async (jobId: string) => {
-    await adminService.retryJob(jobId);
-    await refreshAllData();
-  };
-
-  const handleOwnerAction = async (candidateId: string, action: string, payload: any) => {
-    await fetch(`/api/inbox/candidates/${encodeURIComponent(candidateId)}/action`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Admin-Action': '1',
-      },
-      body: JSON.stringify({
-        action,
-        reviewer: payload.reviewer || 'owner',
-        notes: payload.notes || payload.justification || payload.reason || '',
-      }),
-    });
-    await refreshAllData();
-  };
-
-  const handleToggleGameStatus = async (slug: string, newStatus: 'active' | 'disabled' | 'unlisted') => {
-    await adminService.updateGameStatus(slug, newStatus);
-    await refreshAllData();
+  const handleBroadcastIndexNow = async () => {
+    setActionLoading('indexnow');
+    try {
+      const res = await adminService.broadcastIndexNow();
+      setLastActionOutput(res.output || 'IndexNow broadcast complete.');
+      await refreshAllData();
+    } catch (err: any) {
+      setLastActionOutput(`Error: ${err.message}`);
+    } finally {
+      setActionLoading(null);
+    }
   };
 
   if (isAuthenticated === null) {
@@ -151,30 +219,53 @@ export const AdminDashboardPage: React.FC = () => {
     return <AdminLoginModal onLogin={handleLogin} />;
   }
 
+  const liveUsersBadge = trafficAnalytics?.realtime?.activeUsers || 0;
+
   interface NavTabItem {
-    id: 'overview' | 'automation' | 'monitor' | 'review' | 'games' | 'analytics';
+    id: CouncilTabId;
     label: string;
     icon: React.ComponentType<{ className?: string }>;
     badge?: number;
+    badgeColor?: string;
   }
 
   const navTabs: NavTabItem[] = [
-    { id: 'overview', label: 'Main Overview', icon: LayoutDashboard },
-    { id: 'automation', label: 'Automation & Controls', icon: Sliders },
-    { id: 'monitor', label: 'Live Pipeline Monitor', icon: Layers },
+    { id: 'overview', label: 'لوحة القيادة', icon: LayoutDashboard },
     {
-      id: 'review',
-      label: 'Owner Review Center',
-      icon: AlertTriangle,
-      badge: candidates.filter(c => c.lifecycleStatus === 'NEEDS_OWNER_REVIEW').length,
+      id: 'analytics',
+      label: 'الزيارات والتحليلات',
+      icon: Activity,
+      badge: liveUsersBadge,
+      badgeColor: 'bg-emerald-500 text-slate-950 font-black',
     },
-    { id: 'games', label: 'Game Management', icon: Gamepad2 },
-    { id: 'analytics', label: 'Analytics & Logs', icon: BarChart3 },
+    {
+      id: 'catalog',
+      label: 'الألعاب ومحرر SEO',
+      icon: Gamepad2,
+      badge: gamesList.length || undefined,
+      badgeColor: 'bg-primary-500/20 text-primary-300',
+    },
+    { id: 'seo', label: 'SEO وSitemap والإعلانات', icon: Globe2 },
+    {
+      id: 'inbox',
+      label: 'الرسائل وسجل الأمان',
+      icon: Mail,
+      badge: contactMessages.length || undefined,
+      badgeColor: 'bg-cyan-500/20 text-cyan-300',
+    },
+    { id: 'operations', label: 'محرك الأتمتة', icon: Cpu },
+    { id: 'deployments', label: 'السيرفر والنشر', icon: Rocket },
+    {
+      id: 'decisions',
+      label: 'قرارات المالك',
+      icon: Gavel,
+      badge: pendingDecisionsCount,
+      badgeColor: 'bg-amber-500 text-slate-950 font-bold',
+    },
   ];
 
   return (
     <div className="min-h-screen bg-dark-950 pb-16">
-      {/* Header with Engine Controls */}
       <AdminHeader
         status={engineStatus}
         onStart={handleStartEngine}
@@ -185,7 +276,7 @@ export const AdminDashboardPage: React.FC = () => {
       />
 
       {/* Tabs Navigation Bar */}
-      <div className="bg-dark-900/60 border-b border-dark-800 px-6">
+      <div className="bg-dark-900/80 backdrop-blur border-b border-dark-800 px-6 sticky top-0 z-30">
         <div className="max-w-7xl mx-auto flex items-center gap-1 overflow-x-auto scrollbar-none">
           {navTabs.map((t) => {
             const Icon = t.icon;
@@ -193,17 +284,21 @@ export const AdminDashboardPage: React.FC = () => {
             return (
               <button
                 key={t.id}
-                onClick={() => setActiveTab(t.id)}
-                className={`flex items-center gap-2 py-3 px-4 border-b-2 text-xs font-semibold whitespace-nowrap transition-colors ${
+                onClick={() => handleTabChange(t.id)}
+                className={`flex items-center gap-2 py-3.5 px-4 border-b-2 text-xs font-semibold whitespace-nowrap transition-colors ${
                   isActive
-                    ? 'border-primary-500 text-primary-400'
-                    : 'border-transparent text-slate-400 hover:text-slate-200'
+                    ? 'border-primary-500 text-primary-400 bg-primary-500/5'
+                    : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-dark-800/40'
                 }`}
               >
                 <Icon className="w-4 h-4" />
                 {t.label}
                 {t.badge !== undefined && t.badge > 0 && (
-                  <span className="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300">
+                  <span
+                    className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
+                      t.badgeColor || 'bg-amber-500/20 text-amber-300'
+                    }`}
+                  >
                     {t.badge}
                   </span>
                 )}
@@ -213,53 +308,68 @@ export const AdminDashboardPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Main Tab Content */}
+      {/* Main Tab Viewport */}
       <div className="max-w-7xl mx-auto px-6 pt-6">
         {activeTab === 'overview' && (
-          <OverviewTab
-            analytics={analytics}
-            status={engineStatus}
-            onNavigateTab={(tab) => setActiveTab(tab as any)}
-          />
-        )}
-
-        {activeTab === 'automation' && (
-          <AutomationControlsTab
-            config={engineStatus?.config || null}
-            onSaveConfig={handleSaveConfig}
-          />
-        )}
-
-        {activeTab === 'monitor' && (
-          <LivePipelineMonitorTab
-            jobs={jobs}
-            summary={engineStatus?.pipelineSummary}
-            onCancelJob={handleCancelJob}
-            onRetryJob={handleRetryJob}
+          <SiteExecutiveOverviewTab
+            seoStatus={seoStatus}
+            traffic={trafficAnalytics}
+            engineStatus={engineStatus}
+            contactCount={contactMessages.length}
+            pendingDecisionsCount={pendingDecisionsCount}
+            onNavigateTab={(tab) => handleTabChange(tab as CouncilTabId)}
             onRefresh={refreshAllData}
-          />
-        )}
-
-        {activeTab === 'review' && (
-          <OwnerReviewCenterTab
-            candidates={candidates}
-            onTakeAction={handleOwnerAction}
-            onRefresh={refreshAllData}
-          />
-        )}
-
-        {activeTab === 'games' && (
-          <GameManagementTab
-            games={games}
-            onToggleStatus={handleToggleGameStatus}
-            onRefresh={refreshAllData}
+            onRegenerateSitemap={handleRegenerateSitemap}
+            onBroadcastIndexNow={handleBroadcastIndexNow}
+            actionLoading={actionLoading}
           />
         )}
 
         {activeTab === 'analytics' && (
-          <AnalyticsTab
-            analytics={analytics}
+          <GoogleAnalyticsTab onRefresh={refreshAllData} />
+        )}
+
+        {activeTab === 'catalog' && (
+          <SiteGamesManagerTab
+            games={gamesList}
+            onRefresh={refreshAllData}
+          />
+        )}
+
+        {activeTab === 'seo' && (
+          <SeoMonetizationTab
+            seoStatus={seoStatus}
+            botActivity={(trafficAnalytics as any)?.botActivity}
+            onRegenerateSitemap={handleRegenerateSitemap}
+            onBroadcastIndexNow={handleBroadcastIndexNow}
+            actionLoading={actionLoading}
+            lastActionOutput={lastActionOutput}
+          />
+        )}
+
+        {activeTab === 'inbox' && (
+          <InboxAuditTab
+            messages={contactMessages}
             auditLogs={auditLogs}
+            onRefresh={refreshAllData}
+          />
+        )}
+
+        {activeTab === 'operations' && (
+          <CouncilOperationsTab
+            telemetry={councilOperations}
+            onRefresh={refreshAllData}
+          />
+        )}
+
+        {activeTab === 'deployments' && (
+          <CouncilDeploymentTab
+            deploymentData={councilDeployments}
+          />
+        )}
+
+        {activeTab === 'decisions' && (
+          <CouncilDecisionsTab
             onRefresh={refreshAllData}
           />
         )}

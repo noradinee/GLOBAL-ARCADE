@@ -17,10 +17,26 @@
 - **Editing Status:** IDLE
 - **Work started:** 2026-11-26T18:55:00Z
 - **Last working agent:** Antigravity
-- **Last updated:** 2026-11-27T12:40:00Z
-- **Stage Status:** Multilingual SEO (11 Languages) + GA4/GSC Indexing & Crawl-Budget Optimization Deployed Live (`https://kyraxo.com`, `index-CYZC0r9M.js`, `308/308` tests); `robots.txt` updated (`Disallow: /search`); AdSense `u/1` (`pub-1216297804150458`) verified `Getting ready` (`No current issues`)
+- **Last updated:** 2026-11-27T21:22:00Z
+- **Stage Status:** Enterprise `/admin` Control Center + Multilingual SEO (11 Languages) + GA4/GSC/AdSense Verified & Deployed Live (`https://kyraxo.com`, `AdminDashboardPage-BQd6dfhn.js`, `308/308` tests)
 
-### Latest GA4 + GSC Indexing & Top-30 CTR Pass (2026-11-27 — Afternoon)
+### Latest Enterprise `/admin` Dashboard Upgrade (2026-11-27 — Night)
+- **Audit Findings Fixed:**
+  - Replaced hardcoded/mocked tabs (`CouncilGameCatalogTab` sample games, hardcoded `badge: 14`) with real live site-management tools connected to production data and backend endpoints.
+- **Backend Endpoints Added (`server/api-router.js` & `src/services/adminService.ts`):**
+  - `POST /api/admin/games/:slug/update` — Edit `title`, `seoTitle`, `seoDescription`, `category`, `tags`, `featured`, `trending`, `status` in `src/data/games.json` (synced with `src/data/starterGames.json`) + audit log.
+  - `GET /api/admin/seo-status` — Real catalog counts, custom SEO coverage %, category breakdown, `sitemap.xml`, `robots.txt`, `ads.txt`, 11-language hub status, server uptime & memory RSS.
+  - `POST /api/admin/seo/regenerate-sitemap` & `POST /api/admin/seo/broadcast-indexnow` — Safe `execFileSync` triggers for `scripts/generate-sitemap.js` and `scripts/broadcast-indexnow.cjs`.
+  - `GET /api/admin/contact-messages` — Reads `data/contact-messages.jsonl` into `/admin`.
+- **Frontend `/admin` Control Center (`src/pages/AdminDashboardPage.tsx`):**
+  - `SiteExecutiveOverviewTab.tsx` (real KPIs, 1-click Sitemap/IndexNow actions, category distribution, external links to GSC, GA4, AdSense, Keyword Planner).
+  - `SiteGamesManagerTab.tsx` (paginated 3,274+ games catalog, category/status/SEO filters, Featured & Trending toggles, full SEO metadata editor modal).
+  - `SeoMonetizationTab.tsx` (`sitemap.xml`, IndexNow, `robots.txt`, `ads.txt`, 11-language hub quick links).
+  - `InboxAuditTab.tsx` (Contact form inbox + Security Audit Logs stream).
+- **Verification & Deploy:** `npx tsc --noEmit` (0 errors), `npm run build` (`13.22s`), `npm test` (`308/308 pass`), live probes `200 /api/health`, `200 /admin`, `200 /admin/analytics`, `401 /api/admin/seo-status` (auth enforced). Added bot/crawler filter (`isBotUserAgent`) & deduplicated session counting in `server/telemetry-store.js` with separate `botActivity` feed surfaced in `SeoMonetizationTab.tsx`.
+- *Git status:* Uncommitted local changes in `server/{api-router.js,telemetry-store.js}`, `src/services/adminService.ts`, `src/pages/AdminDashboardPage.tsx`, `src/components/admin/{SiteExecutiveOverviewTab,SiteGamesManagerTab,SeoMonetizationTab,InboxAuditTab}.tsx`, and `HANDOFF.md` awaiting user approval for `git commit` / `git push`.
+
+### GA4 + GSC Indexing & Top-30 CTR Pass (2026-11-27 — Afternoon)
 - **Google Analytics (GA4 — `kyraxo`, Property `565081644`, 30 Oct – 26 Nov 2026):**
   - `132` active users (`133` new, `10` returning), `199` sessions (`79.4%` engagement rate, `1m 33s` avg engagement), `1,167` views, `136` `game_start` events, `69` `game_card_click` events.
   - Channels: Direct `123` sessions (`61.8%`), Organic Search `73` sessions (`36.7%`, `91.8%` engagement rate, `70` new users). Devices: Desktop `68.4%`, Mobile `30.1%`, Tablet `1.5%`.

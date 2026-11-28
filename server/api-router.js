@@ -16,6 +16,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { inboxApiMiddleware } from '../scripts/discovery/inbox-api-middleware.js';
 import { CouncilService } from './council-service.js';
 import { TelemetryStore } from './telemetry-store.js';
@@ -833,6 +834,171 @@ export class ApiRouter {
         } catch (e) {
           return this.sendError(res, 400, e.message);
         }
+      }
+
+      // 5. Game Metadata & SEO Editor (/api/admin/games/:slug/update)
+      const updateGameMatch = pathname.match(/^\/api\/admin\/games\/([a-zA-Z0-9_-]+)\/update$/);
+      if (updateGameMatch && method === 'POST') {
+        const slug = updateGameMatch[1];
+        const body = await this.parseBody(req);
+        const gamesPath = path.join(this.rootDir, 'src/data/games.json');
+        const games = JSON.parse(fs.readFileSync(gamesPath, 'utf-8'));
+        const idx = games.findIndex(g => g.slug === slug || g.id === slug);
+
+        if (idx === -1) {
+          return this.sendError(res, 404, `Game with slug "${slug}" not found.`);
+        }
+
+        const target = games[idx];
+        if (typeof body.title === 'string' && body.title.trim()) target.title = body.title.trim().slice(0, 140);
+        if (typeof body.seoTitle === 'string') target.seoTitle = body.seoTitle.trim().slice(0, 160) || undefined;
+        if (typeof body.seoDescription === 'string') target.seoDescription = body.seoDescription.trim().slice(0, 320) || undefined;
+        if (typeof body.category === 'string' && body.category.trim()) target.category = body.category.trim().toLowerCase();
+        if (Array.isArray(body.tags)) {
+          target.tags = body.tags.map(t => String(t).trim()).filter(Boolean).slice(0, 20);
+        }
+        if (typeof body.featured === 'boolean') target.featured = body.featured;
+        if (typeof body.trending === 'boolean') target.trending = body.trending;
+        if (typeof body.status === 'string' && ['active', 'disabled', 'unlisted', 'published'].includes(body.status)) {
+          target.status = body.status;
+        }
+        target.lastUpdated = new Date().toISOString();
+
+        fs.writeFileSync(gamesPath, JSON.stringify(games, null, 2) + '\n', 'utf-8');
+
+        // Sync starterGames.json if game exists there
+        const starterPath = path.join(this.rootDir, 'src/data/starterGames.json');
+        if (fs.existsSync(starterPath)) {
+          try {
+            const starters = JSON.parse(fs.readFileSync(starterPath, 'utf-8'));
+            const sIdx = starters.findIndex(g => g.slug === slug || g.id === slug);
+            if (sIdx !== -1) {
+              starters[sIdx] = { ...starters[sIdx], ...target };
+              fs.writeFileSync(starterPath, JSON.stringify(starters, null, 2) + '\n', 'utf-8');
+            }
+          } catch { /* ignore starter sync errors */ }
+        }
+
+        this.authManager.logAudit({
+          action: 'GAME_METADATA_UPDATED',
+          slug,
+          fields: Object.keys(body || {}),
+        });
+
+        return this.sendJson(res, 200, { success: true, game: target });
+      }
+
+      // 6. Live SEO, Sitemap, Robots, Ads.txt & System Health Status
+      if (pathname === '/api/admin/seo-status' && method === 'GET') {
+        const gamesPath = path.join(this.rootDir, 'src/data/games.json');
+        const games = fs.existsSync(gamesPath) ? JSON.parse(fs.readFileSync(gamesPath, 'utf-8')) : [];
+        const categoryCounts = {};
+        let activeCount = 0;
+        let disabledCount = 0;
+        let featuredCount = 0;
+        let trendingCount = 0;
+        let customSeoCount = 0;
+
+        for (const g of games) {
+          const st = g.status || 'active';
+          if (st === 'disabled') disabledCount++;
+          else activeCount++;
+          if (g.featured) featuredCount++;
+          if (g.trending) trendingCount++;
+          if (g.seoTitle && g.seoDescription) customSeoCount++;
+          const cat = g.category || 'uncategorized';
+          categoryCounts[cat] = (categoryCounts[cat] || 0) + 1;
+        }
+
+        const sitemapPath = path.join(this.rootDir, 'public/sitemap.xml');
+        let sitemap = { exists: false, sizeBytes: 0, urlCount: 0, updatedAt: null };
+        if (fs.existsSync(sitemapPath)) {
+          const stat = fs.statSync(sitemapPath);
+          const xml = fs.readFileSync(sitemapPath, 'utf-8');
+          const matches = xml.match(/<url>/g);
+          sitemap = {
+            exists: true,
+            sizeBytes: stat.size,
+            urlCount: matches ? matches.length : 0,
+            updatedAt: stat.mtime.toISOString(),
+          };
+        }
+
+        const robotsPath = path.join(this.rootDir, 'public/robots.txt');
+        const robotsContent = fs.existsSync(robotsPath) ? fs.readFileSync(robotsPath, 'utf-8') : '';
+        const adsPath = path.join(this.rootDir, 'public/ads.txt');
+        const adsContent = fs.existsSync(adsPath) ? fs.readFileSync(adsPath, 'utf-8') : '';
+
+        return this.sendJson(res, 200, {
+          catalog: {
+            total: games.length,
+            active: activeCount,
+            disabled: disabledCount,
+            featured: featuredCount,
+            trending: trendingCount,
+            customSeoCount,
+            categoryCounts,
+          },
+          sitemap,
+          robots: {
+            exists: fs.existsSync(robotsPath),
+            disallowsSearch: robotsContent.includes('Disallow: /search'),
+            content: robotsContent,
+          },
+          adsTxt: {
+            exists: fs.existsSync(adsPath),
+            hasPublisherId: adsContent.includes('pub-1216297804150458'),
+            sizeBytes: Buffer.byteLength(adsContent, 'utf-8'),
+            preview: adsContent.split('\n').slice(0, 12).join('\n'),
+          },
+          languages: ['en', 'ar', 'fr', 'es', 'pt', 'de', 'tr', 'id', 'ru', 'it', 'pl'],
+          server: {
+            uptimeSeconds: Math.round(process.uptime()),
+            memoryRssMb: Math.round(process.memoryUsage().rss / (1024 * 1024)),
+            nodeVersion: process.version,
+          },
+        });
+      }
+
+      if (pathname === '/api/admin/seo/regenerate-sitemap' && method === 'POST') {
+        const scriptPath = path.join(this.rootDir, 'scripts/generate-sitemap.js');
+        if (!fs.existsSync(scriptPath)) {
+          return this.sendError(res, 404, 'scripts/generate-sitemap.js not found.');
+        }
+        const output = execFileSync(process.execPath, [scriptPath], {
+          cwd: this.rootDir,
+          encoding: 'utf-8',
+          timeout: 30000,
+        });
+        this.authManager.logAudit({ action: 'SITEMAP_REGENERATED', details: output.trim().slice(0, 240) });
+        return this.sendJson(res, 200, { success: true, output: output.trim() });
+      }
+
+      if (pathname === '/api/admin/seo/broadcast-indexnow' && method === 'POST') {
+        const scriptPath = path.join(this.rootDir, 'scripts/broadcast-indexnow.cjs');
+        if (!fs.existsSync(scriptPath)) {
+          return this.sendError(res, 404, 'scripts/broadcast-indexnow.cjs not found.');
+        }
+        const output = execFileSync(process.execPath, [scriptPath], {
+          cwd: this.rootDir,
+          encoding: 'utf-8',
+          timeout: 30000,
+        });
+        this.authManager.logAudit({ action: 'INDEXNOW_BROADCAST', details: output.trim().slice(0, 240) });
+        return this.sendJson(res, 200, { success: true, output: output.trim() });
+      }
+
+      // 7. Contact Form Inbox (/api/admin/contact-messages)
+      if (pathname === '/api/admin/contact-messages' && method === 'GET') {
+        const msgFile = path.join(this.rootDir, 'data/contact-messages.jsonl');
+        let messages = [];
+        if (fs.existsSync(msgFile)) {
+          const lines = fs.readFileSync(msgFile, 'utf-8').split('\n').filter(Boolean);
+          messages = lines.map((line) => {
+            try { return JSON.parse(line); } catch { return null; }
+          }).filter(Boolean).reverse().slice(0, 100);
+        }
+        return this.sendJson(res, 200, { messages, count: messages.length });
       }
 
       this.sendError(res, 404, 'Unknown admin endpoint');
