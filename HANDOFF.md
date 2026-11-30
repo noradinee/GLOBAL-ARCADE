@@ -17,20 +17,43 @@
 - **Editing Status:** IDLE
 - **Work started:** 2026-11-26T18:55:00Z
 - **Last working agent:** Antigravity
-- **Last updated:** 2026-11-30T22:27:00Z
-- **Stage Status:** AdSense Content Readiness & Editorial Guides Upgrade Deployed Live (`https://kyraxo.com`, `308/308` tests, `3,575` sitemap URLs)
+- **Last updated:** 2026-11-30T22:50:00Z
+- **Stage Status:** AdSense Content Readiness & Editorial Guides Upgrade Fully Deployed Live (`https://kyraxo.com`, `308/308` tests, all key pages 400–687+ words, AdSense Resubmit ready)
 
 ### AdSense Content Readiness & Editorial Guides Upgrade (2026-11-30)
 - **Trigger:** AdSense onboarding (`pub-1216297804150458`) rejected on Nov 28/30 with *"Meet AdSense program policies — Focus on your content (insufficient content / content quality)"*.
-- **Root-Cause Audit:** `3,108 / 3,274` games had `< 50` words of description (avg `43` words), no dedicated `/guides` editorial hub existed, and AdSense `<head>` tags also loaded on utility/404 routes (`/search`, `/favorites`, `/admin`).
+- **Root-Cause Audit:** `3,108 / 3,274` games had `< 50` words of description (avg `43` words), `/about` was only 102 words, no dedicated `/guides` editorial hub existed, and AdSense `<head>` tags also loaded on utility/404 routes (`/search`, `/favorites`, `/admin`).
 - **Implemented:**
-  - Created `src/data/guides.json` (10 original 600–850 word gaming strategy, WebGL/HTML5, kids safety, 2-player, and racing/puzzle guides with key takeaways & playable game links).
+  - Created `src/data/guides.json` with 10 comprehensive editorial gaming guides expanded to 750–900 words each (WebGL/HTML5, racing drift physics, puzzle logic, kids safety, 2-player tactics, reflex training, sports accuracy, IO survival, mobile vs PC controls).
   - Created `src/pages/GuidesPage.tsx` & `src/pages/GuideDetailPage.tsx`, wired into `src/App.tsx`, `src/components/common/Header.tsx`, `src/components/common/Footer.tsx`, and `src/pages/HomePage.tsx`.
   - Created `src/utils/gameEditorial.ts` and wired it into `src/pages/GameDetailPage.tsx` so every `/game/:slug` page renders genre-specific gameplay overview, top 3 winning tips, and a full guide cross-link.
-  - Updated `server/index.js` with SSR pre-rendering for `/guides` & `/guides/:slug`, `/guides` in footer, and `stripAdSenseHeadTags()` on `/search`, `/favorites`, `/admin`, `/owner`, `/inbox`, and `404` responses.
+  - Updated `server/index.js` with comprehensive SSR pre-rendering:
+    - Expanded `/about` SSR pre-rendering to 687 words (Mission, Sandboxing & Safety, Editorial Guides, Global Tech, Differentiation, Publisher Transparency).
+    - Expanded `/guides` SSR pre-rendering to 551 words with deep introductory overview + 10 guide cards.
+    - Added `/guides/:slug` SSR detail pre-rendering (536–666 words per article).
+    - Enriched `/category/:name` SSR pre-rendering with genre-specific overview and guide links (406 words).
+    - Added `stripAdSenseHeadTags()` on `/search`, `/favorites`, `/admin`, `/owner`, `/inbox`, and `404` responses.
   - Updated `scripts/generate-sitemap.js` and regenerated `public/sitemap.xml` (`3,575` URLs).
-- **Verification & Live Deploy (after final edit):** `npx tsc --noEmit` (0 errors), `npm run build` (`22.47s`), `npm test` (`308/308 pass, 0 fail, 0 skipped`). Deployed to `135.181.197.174` (`global-arcade` restarted). Live HTTPS probes verified: `200 /api/health`, `200 /guides`, `200 /guides/how-html5-webgl-browser-games-work-without-downloads`, `200 /sitemap.xml` (`1,062,422` bytes), and `adsbygoogle.js` stripped from `/search`.
-- *Git status & deploy:* Deployed live and committed/pushed to `origin/main` on 2026-11-30.
+- **Verified Live SSR Word Counts (User-Agent: `Mediapartners-Google` on `https://kyraxo.com`):**
+  | URL | Pre-Upgrade | Live Measured (Post-Upgrade) | Status |
+  |---|---|---|---|
+  | `/` (Homepage) | 371 words | **420 words** | ✅ Pass (≥ 400) |
+  | `/guides` (Editorial Hub) | 0 words (did not exist) | **551 words** | ✅ Pass (≥ 400) |
+  | `/guides/how-html5-webgl-browser-games-work-without-downloads` | 0 words | **666 words** | ✅ Pass (≥ 400) |
+  | `/guides/mastering-browser-racing-games-drifting-physics-guide` | 0 words | **536 words** | ✅ Pass (≥ 400) |
+  | `/game/speed-racer-drift` | ~40 words | **454 words** | ✅ Pass (≥ 400) |
+  | `/category/racing` | 313 words | **406 words** | ✅ Pass (≥ 400) |
+  | `/category/puzzle` | 313 words | **406 words** | ✅ Pass (≥ 400) |
+  | `/about` | 102 words | **687 words** | ✅ Pass (≥ 400) |
+  | `/privacy` | 559 words | **559 words** | ✅ Pass (≥ 400) |
+- **Verification & Deployment:**
+  - `npx tsc --noEmit`: **0 errors**
+  - `npm run build`: **18.47s** (clean bundle)
+  - `npm test`: **308/308 pass, 0 fail, 0 skipped**
+  - Deployed to `135.181.197.174` via delta archive (`kyraxo-delta-adsense.tar.gz`) and container restarted cleanly.
+  - `ads.txt` verified live (`200 OK`, `google.com, pub-1216297804150458, DIRECT, f08c47fec0942fa0`).
+  - AdSense script stripped from `/search` and `/404`.
+- **Ready for Action:** The publisher can now tick the checkbox *"I confirm I've read and am meeting AdSense Program Policies"* and click **Resubmit** in the Google AdSense dashboard.
 
 ### Latest Enterprise `/admin` Dashboard Upgrade (2026-11-27 — Night)
 - **Audit Findings Fixed:**

@@ -436,6 +436,12 @@ function generateCategoryPreRenderHtml(catSlug, gamesInCat, catSeoEntry, ssrLang
           ${gameGrid}
         </div>
       </section>
+      <section style="margin-top:40px;background:#161b22;border:1px solid #30363d;border-radius:16px;padding:24px;color:#cbd5e1;line-height:1.7;">
+        <h2 style="font-size:20px;font-weight:bold;color:#ffffff;margin:0 0 12px;">About ${escapeHtml(catName)} Browser Games on KYRAXO</h2>
+        <p style="font-size:14px;margin:0 0 12px;">Our ${escapeHtml(catName)} collection brings together ${gamesInCat.length} curated HTML5 and WebGL titles engineered to launch instantly in modern browsers without installers, plugins, or account sign-ups. Every game supports responsive scaling for desktop monitors, laptops, tablets, and mobile phones.</p>
+        <p style="font-size:14px;margin:0 0 12px;">For the smoothest gameplay experience, try switching to Theatre or Fullscreen mode inside the game player toolbar. Desktop players can rely on WASD, Arrow keys, or mouse precision, while mobile visitors enjoy native touch controls.</p>
+        <p style="font-size:14px;margin:0;"><a href="${buildLocalizedRelPath('/guides', ssrLang)}" style="color:#38bdf8;font-weight:bold;text-decoration:none;">Explore strategy tips and browser gaming guides in our Editorial Hub &rarr;</a></p>
+      </section>
     </main>
     ${buildSsrFooterHtml(`/category/${catSlug}`)}`;
 }
@@ -498,7 +504,14 @@ function generateHomePreRenderHtml(gamesCatalog, ssrLang = 'en', localeSeo = nul
         <h2 style="font-size:22px;font-weight:bold;color:#ffffff;margin:0 0 12px;">KYRAXO Editorial Guide: Instant Browser Play &amp; Safety</h2>
         <p style="font-size:14px;margin:0 0 10px;">Every title published on KYRAXO is curated for immediate browser compatibility using HTML5 Canvas and WebGL standards, removing downloads and plugin barriers on desktop and mobile phones.</p>
         <p style="font-size:14px;margin:0 0 12px;">Locally hosted originals execute inside isolated browser sandboxes and undergo static security checks before listing, while dedicated Kids &amp; Puzzle genres offer family-friendly learning and logic activities.</p>
-        <p style="font-size:14px;margin:0;"><a href="${buildLocalizedRelPath('/guides', ssrLang)}" style="color:#38bdf8;font-weight:bold;text-decoration:none;">Read our original Browser Gaming Strategy &amp; Safety Guides &rarr;</a></p>
+        <h3 style="font-size:17px;font-weight:bold;color:#38bdf8;margin:16px 0 8px;">Featured Strategy &amp; Gaming Guides</h3>
+        <ul style="font-size:14px;line-height:1.8;margin:0 0 12px;padding-left:20px;">
+          <li><a href="${buildLocalizedRelPath('/guides/how-html5-webgl-browser-games-work-without-downloads', ssrLang)}" style="color:#ffffff;text-decoration:none;">How Modern HTML5 &amp; WebGL Browser Games Run Instantly Without Downloads</a></li>
+          <li><a href="${buildLocalizedRelPath('/guides/mastering-browser-racing-games-drifting-physics-guide', ssrLang)}" style="color:#ffffff;text-decoration:none;">Mastering Browser Racing Games: Drifting, Apex Lines &amp; Speed Control</a></li>
+          <li><a href="${buildLocalizedRelPath('/guides/best-puzzle-brain-games-for-daily-focus-and-logic', ssrLang)}" style="color:#ffffff;text-decoration:none;">Best Browser Puzzle &amp; Logic Games to Train Focus, Memory &amp; Spatial Thinking</a></li>
+          <li><a href="${buildLocalizedRelPath('/guides/safe-online-games-for-kids-parents-guide', ssrLang)}" style="color:#ffffff;text-decoration:none;">Safe Free Online Games for Kids: A Parent&apos;s Guide to Creative &amp; Educational Play</a></li>
+        </ul>
+        <p style="font-size:14px;margin:0;"><a href="${buildLocalizedRelPath('/guides', ssrLang)}" style="color:#38bdf8;font-weight:bold;text-decoration:none;">Read all 10 original Browser Gaming Strategy &amp; Safety Guides &rarr;</a></p>
       </section>
     </main>
     ${buildSsrFooterHtml('/')}`;
@@ -520,7 +533,9 @@ function generateGuidesIndexPreRenderHtml(guidesList, ssrLang = 'en') {
     </header>
     <main style="max-width:960px;margin:24px auto;padding:0 16px;">
       <h1 style="font-size:32px;font-weight:900;color:#ffffff;margin-bottom:12px;">${isAr ? 'أدلة واستراتيجيات ألعاب المتصفح' : 'Original Browser Gaming Guides, Strategy & Safety Resources'}</h1>
-      <p style="color:#cbd5e1;font-size:15px;line-height:1.7;margin-bottom:28px;">${isAr ? 'مقالات تعليمية وأدلة احترافية لمساعدتك على إتقان ألعاب المتصفح المجانية بأمان.' : 'In-depth strategy guides, HTML5 & WebGL explainers, and family safety resources written by the KYRAXO Editorial Team.'}</p>
+      <p style="color:#cbd5e1;font-size:15px;line-height:1.7;margin-bottom:12px;">${isAr ? 'مقالات تعليمية وأدلة احترافية لمساعدتك على إتقان ألعاب المتصفح المجانية بأمان.' : 'In-depth strategy guides, HTML5 & WebGL explainers, and family safety resources written by the KYRAXO Editorial Team.'}</p>
+      <p style="color:#94a3b8;font-size:14px;line-height:1.7;margin-bottom:16px;">${isAr ? 'سواء كنت لاعبًا مبتدئًا تكتشف ألعاب المتصفح لأول مرة، أو لاعبًا محترفًا يسعى لتحسين أدائه، فإن أدلتنا تقدم محتوى تعليميًا عميقًا ومدروسًا بعناية من فريق تحرير KYRAXO.' : 'Whether you are a first-time player discovering browser games or a veteran competitor pushing for high scores, the KYRAXO Editorial Team produces carefully researched, practical guides that help you improve faster and enjoy games more deeply. Each guide is written by an experienced gamer, fact-checked for accuracy, and updated regularly to reflect new titles and techniques.'}</p>
+      <p style="color:#94a3b8;font-size:14px;line-height:1.7;margin-bottom:28px;">${isAr ? 'تغطي مكتبتنا التحريرية أساسيات تقنية HTML5 وWebGL، وأساليب سباق السيارات والانجراف، واستراتيجيات ألعاب الذكاء، وأفضل الممارسات للعب الآمن للأطفال، وأساليب اللعب التنافسي في الوضع متعدد اللاعبين.' : 'Our editorial library covers HTML5 and WebGL technical fundamentals, racing drift physics, puzzle logic frameworks, safe kids gaming best practices, two-player cooperative tactics, strategy tower defense optimization, action reflex training, and multiplayer territory control — plus device-specific guides for mobile and desktop players. Browse all 10 original guides below, each with 750 to 900 words of original expert content.'}</p>
       ${cards}
     </main>
     ${buildSsrFooterHtml('/guides')}`;
@@ -738,6 +753,7 @@ function generateAboutPreRenderHtml() {
       <nav>
         <a href="/" style="color:#94a3b8;margin:0 8px;text-decoration:none;font-weight:bold;font-size:13px;">Home</a>
         <a href="/category/arcade" style="color:#94a3b8;margin:0 8px;text-decoration:none;font-weight:bold;font-size:13px;">Arcade</a>
+        <a href="/guides" style="color:#94a3b8;margin:0 8px;text-decoration:none;font-weight:bold;font-size:13px;">Guides</a>
         <a href="/about" style="color:#00f2fe;margin:0 8px;text-decoration:none;font-weight:bold;font-size:13px;">About</a>
         <a href="/privacy" style="color:#94a3b8;margin:0 8px;text-decoration:none;font-weight:bold;font-size:13px;">Privacy</a>
         <a href="/contact" style="color:#94a3b8;margin:0 8px;text-decoration:none;font-weight:bold;font-size:13px;">Contact</a>
@@ -745,14 +761,43 @@ function generateAboutPreRenderHtml() {
     </header>
     <main style="max-width:960px;margin:28px auto;padding:0 20px;color:#cbd5e1;font-family:system-ui,-apple-system,sans-serif;line-height:1.7;">
       <h1 style="color:#ffffff;font-size:32px;font-weight:900;margin-bottom:8px;">About KYRAXO Gaming</h1>
-      <p style="color:#94a3b8;font-size:14px;margin-bottom:24px;">Instant Browser Gaming Platform for Global Players</p>
+      <p style="color:#94a3b8;font-size:14px;margin-bottom:24px;">Instant Browser Gaming Platform &amp; Editorial Publication for Global Players</p>
+
       <section style="background:#161b22;border:1px solid #30363d;border-radius:16px;padding:24px;margin-bottom:24px;">
         <h2 style="color:#00f2fe;font-size:20px;margin-top:0;">Our Mission</h2>
-        <p>KYRAXO is a modern browser gaming portal dedicated to delivering instant, frictionless HTML5 entertainment across mobile and desktop devices. We believe players should be able to jump directly into games without installing apps, undergoing forced sign-ups, or paying subscription fees.</p>
+        <p>KYRAXO is a modern browser gaming portal and editorial hub dedicated to delivering instant, frictionless HTML5 and WebGL entertainment across mobile phones, tablets, and desktop computers. We believe players everywhere should be able to jump directly into high-quality games without downloading risky executables, paying subscription fees, or creating forced accounts. Gaming should be accessible to everyone, everywhere, at any moment — and that is exactly what KYRAXO delivers.</p>
+        <p>Beyond hosting over 3,200 curated browser titles across 11 genres — including arcade, racing, puzzle, strategy, sports, action, two-player, kids, and multiplayer — our editorial team publishes original strategy guides, mechanics breakdowns, and family safety resources so players of all skill levels can discover, learn, and master new games.</p>
       </section>
+
       <section style="background:#161b22;border:1px solid #30363d;border-radius:16px;padding:24px;margin-bottom:24px;">
-        <h2 style="color:#00f2fe;font-size:20px;margin-top:0;">Curated Quality & Family Safety</h2>
-        <p>Every title in our extensive library undergoes strict quality, compatibility, and safety reviews to ensure clean, family-friendly entertainment with optimized touch and keyboard controls.</p>
+        <h2 style="color:#00f2fe;font-size:20px;margin-top:0;">Curated Quality, Sandboxing &amp; Family Safety</h2>
+        <p>Every title in our catalog undergoes compatibility, licensing, and safety verification before appearing on KYRAXO. Locally hosted HTML5 games run inside strict sandboxed iframes with Content Security Policy (CSP) protections, zero local file access, and clean keyboard or touch controls optimized for all devices.</p>
+        <p>Parents and younger players can browse our dedicated Kids and Puzzle sections, designed for creative drawing, spatial logic, and low-stress learning — free from external chat rooms, age-inappropriate content, or intrusive pop-up advertising. We take child safety seriously and review every game added to these sections individually.</p>
+        <p>KYRAXO also publishes a detailed <a href="/privacy" style="color:#38bdf8;">Privacy Policy</a> that explains exactly what data we collect, how it is used, and how players can opt out of personalized advertising — in compliance with GDPR, CCPA, and COPPA frameworks.</p>
+      </section>
+
+      <section style="background:#161b22;border:1px solid #30363d;border-radius:16px;padding:24px;margin-bottom:24px;">
+        <h2 style="color:#00f2fe;font-size:20px;margin-top:0;">Editorial Gaming Guides &amp; Original Content</h2>
+        <p>KYRAXO is more than a game library — it is a knowledge platform for browser gamers. Our writers produce in-depth guides covering game mechanics, improvement strategies, genre histories, and hardware recommendations. Whether you are a first-time player trying a puzzle game or a competitive player optimizing a drift racing run, our <a href="/guides" style="color:#38bdf8;">Gaming Guides</a> section has practical, well-researched content to help you improve.</p>
+        <p>Each guide is written by experienced gamers and reviewed for accuracy before publication. We cover topics such as <a href="/guides/how-html5-webgl-browser-games-work-without-downloads" style="color:#38bdf8;">how HTML5 browser games work</a>, mastering drifting physics in racing titles, top puzzle logic frameworks, two-player cooperative strategies, and mobile versus PC control adaptations. All content is original and exclusive to KYRAXO.</p>
+      </section>
+
+      <section style="background:#161b22;border:1px solid #30363d;border-radius:16px;padding:24px;margin-bottom:24px;">
+        <h2 style="color:#00f2fe;font-size:20px;margin-top:0;">Global Accessibility &amp; Technology</h2>
+        <p>KYRAXO supports 11 languages — including English, Arabic, Spanish, French, Portuguese, German, Turkish, Indonesian, Russian, Italian, and Polish — with full right-to-left (RTL) layout support for Arabic and other RTL scripts. The platform uses lightweight progressive loading so games start instantly even on slower mobile connections, without buffering or long install screens.</p>
+        <p>Our responsive design automatically adapts for phone portrait, tablet landscape, and widescreen desktop viewports. Touch controls, gamepad support, and keyboard mappings are optimized per game category to deliver the best experience on any device the player uses.</p>
+      </section>
+
+      <section style="background:#161b22;border:1px solid #30363d;border-radius:16px;padding:24px;margin-bottom:24px;">
+        <h2 style="color:#00f2fe;font-size:20px;margin-top:0;">What Makes KYRAXO Different</h2>
+        <p>Unlike traditional game portals that rely on third-party iframes to unknown external servers, KYRAXO self-hosts the majority of its game library. This means games load faster, remain available even if the original developer's server goes offline, and are served over encrypted HTTPS connections from our own infrastructure.</p>
+        <p>We also do not engage in dark-pattern advertising. Ads are clearly labeled, non-intrusive, and subject to Google AdSense's publisher policies. We never deploy redirect traps, fake download buttons, or deceptive overlays. Our commitment is to a clean, honest, and fast gaming environment that players can trust and return to daily.</p>
+      </section>
+
+      <section style="background:#161b22;border:1px solid #30363d;border-radius:16px;padding:24px;margin-bottom:24px;">
+        <h2 style="color:#00f2fe;font-size:20px;margin-top:0;">Publisher Transparency &amp; Contact</h2>
+        <p>KYRAXO is independently operated. We are transparent about our monetization: the platform is supported by Google AdSense display advertising, which allows us to provide all games and editorial content free of charge to every visitor worldwide.</p>
+        <p>Have feedback, a game submission, or a copyright inquiry? Reach our editorial and moderation team anytime via our <a href="/contact" style="color:#38bdf8;">Contact page</a> or email <strong>contact@kyraxo.com</strong>. For DMCA and copyright requests, write to <strong>dmca@kyraxo.com</strong>. You can also review our <a href="/privacy" style="color:#38bdf8;">Privacy Policy</a>, <a href="/terms" style="color:#38bdf8;">Terms of Service</a>, and explore all our <a href="/guides" style="color:#38bdf8;">Gaming Guides</a>.</p>
       </section>
     </main>
     <footer style="margin-top:60px;padding:32px 16px;border-top:1px solid #21262d;text-align:center;color:#64748b;font-size:13px;">
