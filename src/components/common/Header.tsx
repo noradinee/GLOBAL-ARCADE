@@ -17,6 +17,7 @@ import {
   X,
   Gamepad2,
   Dices,
+  BookOpen,
 } from 'lucide-react';
 
 export const Header: React.FC = () => {
@@ -33,6 +34,7 @@ export const Header: React.FC = () => {
     { label: t.nav.categories, path: localizePath('/categories', lang), basePath: '/categories', icon: Grid },
     { label: t.nav.trending, path: localizePath('/trending', lang), basePath: '/trending', icon: Flame },
     { label: t.nav.popular, path: localizePath('/popular', lang), basePath: '/popular', icon: Star },
+    { label: lang === 'ar' ? 'الأدلة' : 'Guides', path: localizePath('/guides', lang), basePath: '/guides', icon: BookOpen },
     {
       label: t.nav.favorites,
       path: '/favorites',

@@ -118,6 +118,11 @@ export const Footer: React.FC = () => {
                 </Link>
               </li>
               <li>
+                <Link to={localizePath('/guides', lang)} className="hover:text-brand-cyan transition-colors">
+                  {lang === 'ar' ? 'الأدلة والمقالات' : 'Gaming Guides'}
+                </Link>
+              </li>
+              <li>
                 <Link to="/favorites" className="hover:text-brand-cyan transition-colors">
                   {t.nav.favorites}
                 </Link>

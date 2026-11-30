@@ -11,6 +11,7 @@ import { GamePlayer } from '../components/game/GamePlayer';
 import { GameRatingWidget } from '../components/game/GameRatingWidget';
 import { GameGrid } from '../components/game/GameGrid';
 import { AdSlot } from '../components/ads/AdSlot';
+import { getGameEditorialContent } from '../utils/gameEditorial';
 import {
   Gamepad2,
   HelpCircle,
@@ -574,17 +575,41 @@ export const GameDetailPage: React.FC = () => {
           </div>
 
           {/* Editorial Strategy & Safety Guide */}
-          <div className="bg-dark-900 border border-dark-800 rounded-2xl p-5 sm:p-7 space-y-3">
-            <h2 className="text-lg font-black text-white flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-brand-purple" />
-              <span>{lang === 'ar' ? `نصائح اللعب وتحسين النقاط في ${title}` : `Player Strategy & Review Notes for ${title}`}</span>
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              {lang === 'ar'
-                ? `تنتمي لعبة ${title} إلى فئة ${categoryName} على منصة كايراكسو، وهي مصممة للعمل بسلاسة على شاشات الهواتف والحواسيب مع حفظ تلقائي لأفضل نتيجة محلية في متصفحك. راقب أنماط الحركة في المراحل الأولى لتكوين سلسلة نقاط متواصلة وتفادي العقبات المفاجئة مع تسارع وتيرة اللعب.`
-                : `${title} is curated in the ${categoryName} collection on KYRAXO and runs directly in modern desktop and mobile browsers without downloads. Focus on early rhythm and pattern recognition before difficulty ramps up, switch to Theatre or Fullscreen mode for clearer peripheral timing, and track your personal best right beneath the player.`}
-            </p>
-          </div>
+          {(() => {
+            const editorial = getGameEditorialContent(game, lang, categoryName);
+            return (
+              <div className="bg-dark-900 border border-dark-800 rounded-2xl p-5 sm:p-7 space-y-4">
+                <h2 className="text-lg font-black text-white flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-brand-purple" />
+                  <span>{lang === 'ar' ? `نصائح اللعب وتحسين النقاط في ${title}` : `Player Strategy & Review Notes for ${title}`}</span>
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                  {editorial.overview}
+                </p>
+                <div className="bg-dark-850/70 border border-dark-800 rounded-xl p-4 space-y-2">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-brand-cyan">
+                    {lang === 'ar' ? 'أهم 3 نصائح للفوز:' : 'Top 3 Gameplay Tips:'}
+                  </h3>
+                  <ul className="list-disc list-inside space-y-1.5 text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    {editorial.tips.map((tip, i) => (
+                      <li key={i}>{tip}</li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="pt-1 text-xs">
+                  <Link
+                    to={localizePath(`/guides/${editorial.guideSlug}`, lang)}
+                    className="inline-flex items-center gap-1.5 font-bold text-brand-cyan hover:text-white transition-colors"
+                  >
+                    <span>
+                      {lang === 'ar' ? `اقرأ الدليل الكامل: ${editorial.guideTitle}` : `Read Full Guide: ${editorial.guideTitle}`}
+                    </span>
+                    <ArrowLeft className={`w-3.5 h-3.5 ${lang === 'ar' ? '' : 'rotate-180'}`} />
+                  </Link>
+                </div>
+              </div>
+            );
+          })()}
 
           {/* INTERACTIVE SEO FAQ SECTION (Poki / CrazyGames Ranking Engine) */}
           <div className="bg-dark-900 border border-dark-800 rounded-2xl p-5 sm:p-7 space-y-3">

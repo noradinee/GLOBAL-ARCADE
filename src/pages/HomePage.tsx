@@ -13,6 +13,7 @@ import { GameGrid } from '../components/game/GameGrid';
 import { AdSlot } from '../components/ads/AdSlot';
 import { GameCategory } from '../types/game';
 import { getLocaleSeo, getLocalizedCategorySeo, localizePath } from '../i18n/localeRouting';
+import guidesData from '../data/guides.json';
 import {
   Flame,
   Star,
@@ -24,6 +25,7 @@ import {
   SlidersHorizontal,
   Users,
   Globe,
+  BookOpen,
 } from 'lucide-react';
 
 export const HomePage: React.FC = () => {
@@ -704,6 +706,44 @@ export const HomePage: React.FC = () => {
                     ? 'تغطي المكتبة ألعاب الذكاء والرياضيات، السباقات، الأكشن، الأركيد الكلاسيكي، ومواجهات اللاعبين على جهاز واحد، مع تحكم باللمس ولوحة المفاتيح.'
                     : 'Explore categorized collections covering strategy, puzzles, racing, 2-player local duels, sports, and kids educational activities with saved personal high scores.'}
                 </p>
+              </div>
+            </div>
+
+            {/* Featured Editorial Guides Preview */}
+            <div className="pt-4 border-t border-dark-800 space-y-4">
+              <div className="flex items-center justify-between gap-4">
+                <h3 className="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
+                  <BookOpen className="w-4 h-4 text-brand-cyan" />
+                  <span>{lang === 'ar' ? 'أحدث أدلة واستراتيجيات الألعاب' : 'Latest Browser Gaming Guides & Strategy'}</span>
+                </h3>
+                <Link
+                  to={localizePath('/guides', lang)}
+                  className="text-xs font-bold text-brand-cyan hover:text-white inline-flex items-center gap-1"
+                >
+                  <span>{lang === 'ar' ? 'عرض كل الأدلة' : 'View All Guides'}</span>
+                  <ArrowRight className={`w-3.5 h-3.5 ${isRtl ? 'rotate-180' : ''}`} />
+                </Link>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {(guidesData as Array<{ slug: string; category: string; title: string; titleAr: string; excerpt: string; excerptAr: string; readingTime: string }>)
+                  .slice(0, 3)
+                  .map((guide) => (
+                    <Link
+                      key={guide.slug}
+                      to={localizePath(`/guides/${guide.slug}`, lang)}
+                      className="bg-dark-850/70 hover:bg-dark-850 border border-dark-800 hover:border-brand-cyan/40 rounded-2xl p-4 space-y-2 transition-all"
+                    >
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-brand-cyan">
+                        {guide.category} • {guide.readingTime}
+                      </span>
+                      <h4 className="text-sm font-bold text-white leading-snug">
+                        {lang === 'ar' ? guide.titleAr : guide.title}
+                      </h4>
+                      <p className="text-xs text-slate-400 line-clamp-2 leading-relaxed">
+                        {lang === 'ar' ? guide.excerptAr : guide.excerpt}
+                      </p>
+                    </Link>
+                  ))}
               </div>
             </div>
           </section>

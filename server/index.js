@@ -92,6 +92,12 @@ function injectCanonical(html, canonicalUrl) {
   return html;
 }
 
+function stripAdSenseHeadTags(html) {
+  return html
+    .replace(/\s*<meta\s+name=["']google-adsense-account["'][^>]*\/?>/gi, '')
+    .replace(/\s*<script[^>]*pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js[^>]*>[\s\S]*?<\/script>/gi, '');
+}
+
 /**
  * Supported multilingual SEO routes (English at root /, others under /<lang>/...).
  */
@@ -163,6 +169,7 @@ function buildSsrFooterHtml(currentBaseRoute = '/') {
     <footer style="margin-top:60px;padding:32px 16px;border-top:1px solid #21262d;text-align:center;color:#64748b;font-size:13px;">
       <p>© ${new Date().getFullYear()} KYRAXO Gaming. All games are free to play in modern web browsers.</p>
       <p style="margin-top:8px;">
+        <a href="/guides" style="color:#94a3b8;margin:0 8px;">Gaming Guides</a> • 
         <a href="/about" style="color:#94a3b8;margin:0 8px;">About</a> • 
         <a href="/privacy" style="color:#94a3b8;margin:0 8px;">Privacy Policy</a> • 
         <a href="/terms" style="color:#94a3b8;margin:0 8px;">Terms of Service</a> • 
@@ -490,10 +497,71 @@ function generateHomePreRenderHtml(gamesCatalog, ssrLang = 'en', localeSeo = nul
       <section style="margin-top:48px;background:#161b22;border:1px solid #30363d;border-radius:16px;padding:24px;color:#cbd5e1;line-height:1.7;">
         <h2 style="font-size:22px;font-weight:bold;color:#ffffff;margin:0 0 12px;">KYRAXO Editorial Guide: Instant Browser Play &amp; Safety</h2>
         <p style="font-size:14px;margin:0 0 10px;">Every title published on KYRAXO is curated for immediate browser compatibility using HTML5 Canvas and WebGL standards, removing downloads and plugin barriers on desktop and mobile phones.</p>
-        <p style="font-size:14px;margin:0;">Locally hosted originals execute inside isolated browser sandboxes and undergo static security checks before listing, while dedicated Kids & Puzzle genres offer family-friendly learning and logic activities.</p>
+        <p style="font-size:14px;margin:0 0 12px;">Locally hosted originals execute inside isolated browser sandboxes and undergo static security checks before listing, while dedicated Kids &amp; Puzzle genres offer family-friendly learning and logic activities.</p>
+        <p style="font-size:14px;margin:0;"><a href="${buildLocalizedRelPath('/guides', ssrLang)}" style="color:#38bdf8;font-weight:bold;text-decoration:none;">Read our original Browser Gaming Strategy &amp; Safety Guides &rarr;</a></p>
       </section>
     </main>
     ${buildSsrFooterHtml('/')}`;
+}
+
+function generateGuidesIndexPreRenderHtml(guidesList, ssrLang = 'en') {
+  const isAr = ssrLang === 'ar';
+  const homeUrl = buildLocalizedRelPath('/', ssrLang);
+  const cards = (guidesList || []).map(g => `
+    <article style="background:#161b22;border:1px solid #30363d;border-radius:16px;padding:20px;margin-bottom:16px;">
+      <span style="color:#38bdf8;font-size:11px;font-weight:bold;text-transform:uppercase;">${escapeHtml(g.category || 'guide')} • ${escapeHtml(g.readingTime || '5 min read')}</span>
+      <h2 style="font-size:20px;font-weight:800;margin:8px 0;"><a href="${buildLocalizedRelPath(`/guides/${encodeURIComponent(g.slug)}`, ssrLang)}" style="color:#ffffff;text-decoration:none;">${escapeHtml(isAr ? (g.titleAr || g.title) : g.title)}</a></h2>
+      <p style="color:#cbd5e1;font-size:14px;line-height:1.6;margin:0;">${escapeHtml(isAr ? (g.excerptAr || g.excerpt) : g.excerpt)}</p>
+    </article>`).join('');
+
+  return `
+    <header style="padding:16px 20px;background:#0d1117;border-bottom:1px solid #21262d;">
+      <a href="${homeUrl}" style="color:#00f2fe;font-weight:900;font-size:20px;text-decoration:none;">KYRAXO EDITORIAL</a>
+    </header>
+    <main style="max-width:960px;margin:24px auto;padding:0 16px;">
+      <h1 style="font-size:32px;font-weight:900;color:#ffffff;margin-bottom:12px;">${isAr ? 'أدلة واستراتيجيات ألعاب المتصفح' : 'Original Browser Gaming Guides, Strategy & Safety Resources'}</h1>
+      <p style="color:#cbd5e1;font-size:15px;line-height:1.7;margin-bottom:28px;">${isAr ? 'مقالات تعليمية وأدلة احترافية لمساعدتك على إتقان ألعاب المتصفح المجانية بأمان.' : 'In-depth strategy guides, HTML5 & WebGL explainers, and family safety resources written by the KYRAXO Editorial Team.'}</p>
+      ${cards}
+    </main>
+    ${buildSsrFooterHtml('/guides')}`;
+}
+
+function generateGuideDetailPreRenderHtml(guide, guidesList, ssrLang = 'en') {
+  const isAr = ssrLang === 'ar';
+  const homeUrl = buildLocalizedRelPath('/', ssrLang);
+  const guidesUrl = buildLocalizedRelPath('/guides', ssrLang);
+  const title = isAr ? (guide.titleAr || guide.title) : guide.title;
+  const excerpt = isAr ? (guide.excerptAr || guide.excerpt) : guide.excerpt;
+  const sectionsHtml = (guide.sections || []).map(sec => `
+    <section style="margin-bottom:24px;">
+      <h2 style="font-size:22px;font-weight:800;color:#ffffff;margin:0 0 10px;">${escapeHtml(sec.heading)}</h2>
+      ${(sec.paragraphs || []).map(p => `<p style="color:#cbd5e1;font-size:15px;line-height:1.8;margin:0 0 12px;">${escapeHtml(p)}</p>`).join('')}
+    </section>`).join('');
+
+  const takeawaysHtml = (guide.keyTakeaways || []).map(k => `<li style="margin-bottom:6px;">${escapeHtml(k)}</li>`).join('');
+
+  return `
+    <header style="padding:16px 20px;background:#0d1117;border-bottom:1px solid #21262d;">
+      <a href="${homeUrl}" style="color:#00f2fe;font-weight:900;font-size:20px;text-decoration:none;">KYRAXO EDITORIAL</a>
+    </header>
+    <main style="max-width:860px;margin:24px auto;padding:0 16px;">
+      <nav style="font-size:13px;color:#64748b;margin-bottom:16px;">
+        <a href="${homeUrl}" style="color:#00f2fe;text-decoration:none;">Home</a> &gt; 
+        <a href="${guidesUrl}" style="color:#00f2fe;text-decoration:none;">Gaming Guides</a> &gt; 
+        <span style="color:#e2e8f0;">${escapeHtml(title)}</span>
+      </nav>
+      <article style="background:#161b22;border:1px solid #30363d;border-radius:16px;padding:28px;">
+        <p style="color:#38bdf8;font-size:12px;font-weight:bold;text-transform:uppercase;margin:0 0 8px;">${escapeHtml(guide.category)} • ${escapeHtml(guide.readingTime)} • ${escapeHtml(guide.author)}</p>
+        <h1 style="font-size:30px;font-weight:900;color:#ffffff;margin:0 0 14px;">${escapeHtml(title)}</h1>
+        <p style="color:#cbd5e1;font-size:16px;line-height:1.7;margin:0 0 24px;">${escapeHtml(excerpt)}</p>
+        <div style="background:#0d1117;border:1px solid #21262d;border-radius:12px;padding:18px;margin-bottom:24px;">
+          <h2 style="font-size:15px;color:#38bdf8;margin:0 0 10px;">Key Takeaways</h2>
+          <ul style="color:#e2e8f0;font-size:14px;line-height:1.7;margin:0;padding-left:20px;">${takeawaysHtml}</ul>
+        </div>
+        ${sectionsHtml}
+      </article>
+    </main>
+    ${buildSsrFooterHtml(`/guides/${encodeURIComponent(guide.slug)}`)}`;
 }
 
 function generateCollectionPreRenderHtml(heading, intro, gamesSubset, ssrLang = 'en', baseRoute = '/trending') {
@@ -773,6 +841,22 @@ export function createProductionServer(options = {}) {
     }
   }
 
+  let guidesCatalog = [];
+  const guidesCandidates = [
+    path.join(rootDir, 'src/data/guides.json'),
+    path.join(ROOT_DIR, 'src/data/guides.json'),
+  ];
+  for (const guidesPath of guidesCandidates) {
+    if (fs.existsSync(guidesPath)) {
+      try {
+        guidesCatalog = JSON.parse(fs.readFileSync(guidesPath, 'utf-8'));
+        break;
+      } catch (err) {
+        console.warn(`[SEO WARNING] Failed to load guides.json: ${err.message}`);
+      }
+    }
+  }
+
   let seoTranslationsData = { locales: {} };
   const seoTransCandidates = [
     path.join(rootDir, 'src/data/seoTranslations.json'),
@@ -989,6 +1073,7 @@ export function createProductionServer(options = {}) {
           if (fs.existsSync(spaIndex)) {
             let html = fs.readFileSync(spaIndex, 'utf-8');
             html = html.replace(/<title>.*?<\/title>/i, '<title>Game Not Found — KYRAXO</title>');
+            html = stripAdSenseHeadTags(html);
             if (/<meta\s+name=["']robots["'][^>]*>/i.test(html)) {
               html = html.replace(/<meta\s+name=["']robots["'][^>]*>/i, '<meta name="robots" content="noindex, nofollow" />');
             } else if (html.includes('</head>')) {
@@ -1380,7 +1465,35 @@ export function createProductionServer(options = {}) {
               '/popular'
             );
             html = html.replace('<div id="root"></div>', `<div id="root">${preRendered}</div>`);
+          } else if (baseRoute === '/guides') {
+            html = applyHeadMeta(html, {
+              title: 'Browser Gaming Guides, Strategy & Safety Resources | KYRAXO',
+              description: 'Read original strategy guides, HTML5 & WebGL explainers, and family safety resources written by the KYRAXO Editorial Team.',
+              canonicalUrl: buildLocalizedUrl('/guides', ssrLang),
+              baseRoute: '/guides',
+              lang: ssrLang,
+            });
+            const preRendered = generateGuidesIndexPreRenderHtml(guidesCatalog, ssrLang);
+            html = html.replace('<div id="root"></div>', `<div id="root">${preRendered}</div>`);
+          } else if (baseRoute.startsWith('/guides/')) {
+            const guideSlug = baseRoute.replace(/^\/guides\/?/, '').split('/')[0].split('?')[0];
+            const guide = guidesCatalog.find(g => g.slug === guideSlug);
+            if (guide) {
+              html = applyHeadMeta(html, {
+                title: `${guide.title} | KYRAXO`,
+                description: guide.excerpt,
+                canonicalUrl: buildLocalizedUrl(`/guides/${encodeURIComponent(guide.slug)}`, ssrLang),
+                baseRoute: `/guides/${encodeURIComponent(guide.slug)}`,
+                lang: ssrLang,
+              });
+              const preRendered = generateGuideDetailPreRenderHtml(guide, guidesCatalog, ssrLang);
+              html = html.replace('<div id="root"></div>', `<div id="root">${preRendered}</div>`);
+            } else {
+              html = stripAdSenseHeadTags(html);
+              html = html.replace(/<meta\s+name=["']robots["'][^>]*>/i, '<meta name="robots" content="noindex, follow" />');
+            }
           } else if (baseRoute === '/search' || baseRoute === '/favorites' || baseRoute.startsWith('/admin') || baseRoute.startsWith('/owner') || baseRoute.startsWith('/inbox')) {
+            html = stripAdSenseHeadTags(html);
             html = injectCanonical(html, `https://kyraxo.com${baseRoute}`);
             html = html.replace(/<meta\s+name=["']robots["'][^>]*>/i, '<meta name="robots" content="noindex, follow" />');
           } else if (baseRoute === '/cookies') {

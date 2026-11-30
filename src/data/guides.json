@@ -1,0 +1,370 @@
+[
+  {
+    "slug": "how-html5-webgl-browser-games-work-without-downloads",
+    "category": "arcade",
+    "title": "How Modern HTML5 & WebGL Browser Games Run Instantly Without Downloads",
+    "titleAr": "كيف تعمل ألعاب المتصفح الحديثة HTML5 و WebGL فوراً بدون تحميل",
+    "excerpt": "A technical and player-friendly guide explaining how modern browsers render 60fps 2D and 3D games using Canvas, WebGL, and WebAssembly without plugins or installers.",
+    "excerptAr": "دليل تقني مبسط يشرح كيف تشغّل المتصفحات الحديثة ألعاباً ثنائية وثلاثية الأبعاد بسرعة 60 إطاراً في الثانية عبر HTML5 و WebGL بدون إضافات أو تنزيلات.",
+    "readingTime": "6 min read",
+    "publishedAt": "2026-11-28",
+    "author": "KYRAXO Editorial Team",
+    "relatedSlugs": ["retro-racer", "space-orbit-defender", "cyber-dash", "hextris"],
+    "keyTakeaways": [
+      "HTML5 Canvas and WebGL replaced legacy Flash plugins with hardware-accelerated rendering built directly into Chrome, Safari, Firefox, and Edge.",
+      "WebAssembly allows complex 3D physics engines and classic arcade simulations to run at near-native speed inside a secure browser sandbox.",
+      "Browser sandboxing isolates game code from your operating system files, making instant web gaming safer than downloading unknown executables."
+    ],
+    "sections": [
+      {
+        "heading": "From Legacy Plugins to Native Browser Acceleration",
+        "paragraphs": [
+          "Ten years ago, playing a fast-paced game inside a web browser almost always required installing third-party plugins such as Flash or Java applets. Those plugins created constant security warnings, battery drain, and compatibility failures on smartphones. Modern web standards solved this permanently by building graphics, audio, and input APIs directly into the browser engine itself.",
+          "Today, when you launch an instant game on KYRAXO, your browser downloads lightweight HTML, JavaScript, and compressed asset bundles directly over HTTPS. The HTML5 Canvas 2D context handles crisp sprite animation, tile maps, and particle effects for puzzle and arcade titles, while WebGL taps directly into your device's GPU to render 3D tracks, dynamic lighting, and real-time shadows."
+        ]
+      },
+      {
+        "heading": "Why WebAssembly Changed 3D Web Gaming",
+        "paragraphs": [
+          "JavaScript is remarkably fast for UI logic, yet heavy 3D physics calculations—such as car suspension, ragdoll collisions, or pathfinding across hundreds of tower-defense units—benefit from strongly typed binary execution. WebAssembly (Wasm) lets developers compile C++, Rust, or Unity projects into compact binary modules that load quickly and execute at predictable frame rates.",
+          "Combined with the Web Audio API for low-latency sound effects and the Gamepad API for USB or Bluetooth controllers, a modern browser tab now delivers the responsiveness that previously required a multi-gigabyte desktop client."
+        ]
+      },
+      {
+        "heading": "Security Sandboxing and Zero-Install Safety",
+        "paragraphs": [
+          "One of the biggest advantages of browser gaming is isolation. Every game runs inside a strict origin sandbox and iframe policy, meaning it cannot read your local documents, install background services, or modify system settings. For players on shared family computers, school Chromebooks, or work laptops where installing executables is restricted, browser-native HTML5 gaming offers immediate entertainment with zero footprint."
+        ]
+      },
+      {
+        "heading": "Tips for Getting Smooth 60fps Performance",
+        "paragraphs": [
+          "If a 3D racing or action game feels slightly sluggish on an older laptop or phone, closing unused video-streaming tabs frees GPU memory right away. Enabling hardware acceleration in your browser settings and switching to fullscreen mode inside the KYRAXO player also helps the browser prioritize frame pacing and reduce accidental scrolling."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "mastering-browser-racing-games-drifting-physics-guide",
+    "category": "racing",
+    "title": "Mastering Browser Racing Games: Drifting, Apex Lines & Speed Control",
+    "titleAr": "احتراف ألعاب سباق السيارات في المتصفح: الانجراف والمنعطفات والتحكم",
+    "excerpt": "Improve your lap times and survival streaks in 3D browser car games by learning apex cornering, controlled drifting, and obstacle anticipation.",
+    "excerptAr": "حسّن توقيت لفاتك وتفوق في ألعاب سباق السيارات ثلاثية الأبعاد عبر تعلم خطوط المنعطفات والانجراف المتوازن.",
+    "readingTime": "5 min read",
+    "publishedAt": "2026-11-28",
+    "author": "KYRAXO Editorial Team",
+    "relatedSlugs": ["speed-racer-drift", "retro-racer", "aether-drive", "elegant-drive"],
+    "keyTakeaways": [
+      "Tap steering keys rhythmically instead of holding them down in arcade racers to avoid oversteering into barriers.",
+      "Enter wide on the outside edge of a turn, clip the inside apex, and accelerate smoothly on exit.",
+      "Look two corners ahead—especially in endless highway traffic runners where lane-switching speed determines survival."
+    ],
+    "sections": [
+      {
+        "heading": "Understanding Arcade vs. Simulation Steering in Web Racers",
+        "paragraphs": [
+          "Browser racing games fall into two broad handling styles: snappy arcade racers built around instant lane changes and boost pads, and drift-focused physics racers where momentum carries the rear wheels wide around hairpins. Knowing which model a game uses in the first ten seconds saves you from early crashes.",
+          "In keyboard-controlled racers such as Speed Racer Drift or Retro Racer 3D, digital arrow keys apply full steering lock the moment you press them. Instead of holding left or right through a long curve, use quick, rhythmic taps to hold a clean arc without scrubbing off top speed."
+        ]
+      },
+      {
+        "heading": "The Outside-Inside-Outside Cornering Rule",
+        "paragraphs": [
+          "Even simplified 3D browser tracks reward real racing lines. Before a sharp right turn, position your car near the left edge of the road. Begin turning slightly before the corner, aim to kiss the inside curb halfway through the bend, and let the car drift naturally back toward the left edge as you straighten the wheel. That wider radius lets you carry significantly higher exit speed down the next straight."
+        ]
+      },
+      {
+        "heading": "Reading Traffic Patterns in Endless Highway Games",
+        "paragraphs": [
+          "High-speed highway games like Aether Drive and Elegant Drive test reaction time rather than lap knowledge. The most common mistake players make is staring directly at their own bumper. Shift your eyes toward the upper third of the screen so you spot braking trucks and converging lanes early, leaving yourself an escape corridor before committing to an overtake."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "best-puzzle-brain-games-for-daily-focus-and-logic",
+    "category": "puzzle",
+    "title": "Best Browser Puzzle & Logic Games to Train Focus, Memory & Spatial Thinking",
+    "titleAr": "أفضل ألعاب الذكاء والألغاز لتنشيط التركيز والتفكير المكاني يومياً",
+    "excerpt": "Discover how rotational puzzle games, number grids, and logic challenges sharpen pattern recognition—and the strategies top players use to beat high scores.",
+    "excerptAr": "اكتشف كيف تساعد ألعاب الألغاز المنطقية وتطابق الأشكال على تقوية التركيز والذاكرة البصرية مع أهم استراتيجيات الفوز.",
+    "readingTime": "6 min read",
+    "publishedAt": "2026-11-27",
+    "author": "KYRAXO Editorial Team",
+    "relatedSlugs": ["hextris", "hexa-block-puzzle", "black-hole-square", "code-bug-terminal"],
+    "keyTakeaways": [
+      "Keep puzzle boards balanced rather than building tall stacks on a single side in falling-block and hexagonal games.",
+      "In grid-placement puzzles like Hexa Block Puzzle, protect open 3-cell spaces for awkward pieces before chasing small line clears.",
+      "Short 10-minute puzzle sessions improve pattern recall without causing cognitive fatigue."
+    ],
+    "sections": [
+      {
+        "heading": "Why Short Puzzle Sessions Beat Marathon Grinding",
+        "paragraphs": [
+          "Logic and spatial puzzles are ideal for quick browser breaks because every move gives immediate feedback. Games like Hextris, Sudoku, and sliding-grid challenges engage working memory and mental rotation—skills you use when organizing complex tasks or scanning visual data.",
+          "Rather than forcing long sessions when your focus drops, playing two or three concentrated rounds keeps decision-making sharp and makes spotting multi-step combos much easier."
+        ]
+      },
+      {
+        "heading": "Core Strategy for Hexagonal and Falling-Block Games",
+        "paragraphs": [
+          "In Hextris, colored bars fall onto all six sides of a central hexagon. New players often rotate frantically to match the next incoming bar, accidentally burying two-stack colors underneath mismatched layers. Experienced players build color-grouped sectors—keeping reds and blues on adjacent faces—so a single match triggers cascading chain clears that reset danger height."
+        ]
+      },
+      {
+        "heading": "Board Management in Placement Puzzles",
+        "paragraphs": [
+          "Turn-based placement games like Hexa Block Puzzle and Black Hole Square reward patience. Before placing an easy two-tile piece, check all three upcoming shapes in your tray. Always preserve at least one wide open cluster in the center of the board; once the center fragments into isolated single cells, large L-shaped or triangular blocks have nowhere to land."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "ultimate-guide-to-two-player-browser-games-same-device",
+    "category": "two-player",
+    "title": "The Complete Guide to 2-Player Browser Games on One Keyboard or Screen",
+    "titleAr": "الدليل الشامل لألعاب الشخصين في المتصفح على نفس الجهاز",
+    "excerpt": "How to set up couch multiplayer duels on a single laptop or tablet—covering classic board strategy, split-keyboard arcade battles, and fair rematch rules.",
+    "excerptAr": "كيف تستمتع بألعاب التحدي الثنائية مع صديقك على لوحة مفاتيح واحدة أو شاشة لوحية مع نصائح لتوزيع الأزرار.",
+    "readingTime": "5 min read",
+    "publishedAt": "2026-11-27",
+    "author": "KYRAXO Editorial Team",
+    "relatedSlugs": ["ping-pong-clash", "checkers-arcade", "chess-arcade", "reversi-clash"],
+    "keyTakeaways": [
+      "Classic split-keyboard controls pair WASD for Player 1 with Arrow keys for Player 2.",
+      "Turn-based board games like Chess, Checkers, and Reversi work seamlessly on both desktop mice and mobile touchscreens.",
+      "Using best-of-five match formats prevents single-round luck from deciding local tournaments."
+    ],
+    "sections": [
+      {
+        "heading": "Why Local 2-Player Web Games Are Thriving Again",
+        "paragraphs": [
+          "Online matchmaking is convenient, yet nothing matches the energy of sitting next to a friend or sibling and competing on the same screen. Local 2-player browser games require zero account creation, zero friend codes, and zero lag—you open a page, pick sides, and start playing in seconds."
+        ]
+      },
+      {
+        "heading": "Keyboard Ergonomics for Split-Screen Arcade Duels",
+        "paragraphs": [
+          "Fast arcade duels such as Ping Pong Clash assign W/S or W/A/S/D to the left player and the Arrow keys to the right player. On compact laptop keyboards, make sure neither player rests a palm on the trackpad, which can steal window focus mid-rally. If both players sit comfortably at a slight angle to the screen, accidental key collisions drop dramatically."
+        ]
+      },
+      {
+        "heading": "Turn-Based Strategy Classics on Mobile & Desktop",
+        "paragraphs": [
+          "Board classics including Checkers Classic Master, Chess Master Tactics, and Reversi Othello Duel are equally suited for tabletop tablet play. In Reversi, remember that corner squares can never be flipped back by your opponent—focus on controlling edge mobility early instead of grabbing the most discs on turn five."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "safe-online-games-for-kids-parents-guide",
+    "category": "kids",
+    "title": "Safe Free Online Games for Kids: A Parent's Guide to Creative & Educational Play",
+    "titleAr": "دليل الآباء لاختيار ألعاب مجانية آمنة وتعليمية للأطفال عبر المتصفح",
+    "excerpt": "What makes a browser game safe for children? Learn how to spot age-appropriate educational games, avoid risky downloads, and encourage creative screen time.",
+    "excerptAr": "كيف تختار ألعاب متصفح آمنة ومفيدة للأطفال وتبتعد عن التنزيلات الخطرة وتنمي الإبداع والمهارات الذهنية.",
+    "readingTime": "6 min read",
+    "publishedAt": "2026-11-26",
+    "author": "KYRAXO Editorial Team",
+    "relatedSlugs": ["coloring-book", "candy-bubble-pop", "magic-coloring-book", "glow-doodle-neon"],
+    "keyTakeaways": [
+      "Browser-based kids games eliminate risky app installers and unexpected in-app purchase prompts.",
+      "Creative coloring, bubble matching, and gentle math/memory games build fine motor skills and pattern recognition.",
+      "Playing alongside younger children for the first few minutes helps verify controls and difficulty."
+    ],
+    "sections": [
+      {
+        "heading": "Why Browser Sandboxes Are Safer Than Random App Downloads",
+        "paragraphs": [
+          "Parents often worry about free mobile apps that bury aggressive subscription pop-ups, chat rooms, or tracking permissions behind bright cartoon icons. Curated HTML5 kids games run directly inside the browser without installing files onto the device, without requiring email sign-ups, and without open voice chat with strangers."
+        ]
+      },
+      {
+        "heading": "Balancing Creativity, Logic, and Motor Skills",
+        "paragraphs": [
+          "Different genres support different developmental stages. Digital coloring studios like Coloring Book & Art Studio and Glow Doodle: Neon Magic Drawing encourage color exploration and hand-eye coordination on touchscreens and mice alike. Meanwhile, gentle matching games such as Candy Bubble Pop teach cause-and-effect planning and color sorting in a low-stress environment."
+        ]
+      },
+      {
+        "heading": "Setting Healthy Play Routines",
+        "paragraphs": [
+          "Because browser games start and stop cleanly between levels, they work well with clear time boundaries. Choosing level-based puzzle or art games makes it easy to wrap up naturally after completing a drawing or clearing a stage, avoiding the frustration of interrupting long online matches."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "strategy-and-tower-defense-tactics-for-beginners",
+    "category": "strategy",
+    "title": "Tower Defense & Strategy Tactics: Economy, Chokepoints & Upgrade Timing",
+    "titleAr": "تكتيكات ألعاب الاستراتيجية والدفاع عن الأبراج: الاقتصاد ونقاط الاختناق",
+    "excerpt": "Stop losing on wave 15. Learn the universal rules of tower placement, splash vs. single-target synergy, and resource management in browser strategy games.",
+    "excerptAr": "تعلم القواعد الذهبية لتوزيع الأبراج، استغلال المنعطفات، وإدارة الموارد للفوز في ألعاب الاستراتيجية والدفاع.",
+    "readingTime": "6 min read",
+    "publishedAt": "2026-11-25",
+    "author": "KYRAXO Editorial Team",
+    "relatedSlugs": ["tower-defense-vector", "stickman-war", "battleship-naval-war", "defend-the-castle"],
+    "keyTakeaways": [
+      "Place slow and splash-damage towers at sharp U-turns where enemies spend the longest time inside range.",
+      "Upgrading two core towers to tier 3 is usually stronger than scattering six weak level-1 towers.",
+      "Balance early wave defense with economy upgrades so late-game boss waves don't overwhelm your budget."
+    ],
+    "sections": [
+      {
+        "heading": "Why Chokepoints Multiply Your Damage",
+        "paragraphs": [
+          "In games like Vector Tower Defense: Neon Grid, every tower has a circular firing radius. Placing a tower along a straight corridor lets enemies walk through its edge quickly. Placing that same tower inside the bend of a U-turn or switchback doubles the time each enemy spends under fire—effectively doubling your gold efficiency without spending an extra coin."
+        ]
+      },
+      {
+        "heading": "Quality Over Quantity in Upgrades",
+        "paragraphs": [
+          "A classic beginner trap is filling every empty tile with basic level-1 turrets. Most strategy and tower defense games scale damage non-linearly on upgrades while also increasing range and fire rate. Build a tight defensive cluster near your primary chokepoint and invest in tier-2 and tier-3 upgrades before expanding outward."
+        ]
+      },
+      {
+        "heading": "Combining Crowd Control with Boss Killers",
+        "paragraphs": [
+          "No single unit type handles every wave. Fast swarms require area-of-effect or rapid-fire towers, while armored bosses require high single-target damage combined with slowing effects. Pairing a slowing tower right in front of your highest-damage sniper or laser turret is the single most reliable combo across the entire strategy genre."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "action-and-arcade-reflex-training-high-score-habits",
+    "category": "action",
+    "title": "How to Break High Scores in Fast-Paced Action & Arcade Browser Games",
+    "titleAr": "كيف تحطم الأرقام القياسية في ألعاب الأكشن والأركيد السريعة",
+    "excerpt": "Master rhythm, hitbox awareness, and risk-reward positioning in classic arcade shooters, endless runners, and precision platformers.",
+    "excerptAr": "أتقن قراءة مسارات الخطر، التوقيت الدقيق، والسيطرة على الأعصاب لتحقيق أعلى النقاط في ألعاب الأكشن والأركيد.",
+    "readingTime": "5 min read",
+    "publishedAt": "2026-11-24",
+    "author": "KYRAXO Editorial Team",
+    "relatedSlugs": ["space-orbit-defender", "neon-asteroids", "geometry-jump", "angry-birds"],
+    "keyTakeaways": [
+      "Learn your sprite's true hitbox—many arcade shooters use a smaller core hitbox than the visual ship.",
+      "Prioritize survival positioning over greedy bonus pickups during dense bullet or obstacle waves.",
+      "Consistent rhythm beats frantic button mashing in precision platformers like Geometry Jump."
+    ],
+    "sections": [
+      {
+        "heading": "Hitbox Awareness and Micro-Dodging",
+        "paragraphs": [
+          "In arcade shooters such as Space Orbit Defender and Neon Asteroids, panic movement causes more deaths than incoming projectiles. Making huge sweeps across the screen traps you against screen edges. Instead, use tiny micro-adjustments to step just outside a projectile's path while keeping plenty of open space behind you."
+        ]
+      },
+      {
+        "heading": "Rhythm and Muscle Memory in Precision Platformers",
+        "paragraphs": [
+          "Precision runners like Geometry Jump sync obstacle spacing to a steady tempo. Rather than reacting visually to every spike at the last millisecond, listen to the beat and memorize short 3-second sequences. Once your brain groups three jumps into a single rhythmic phrase, tricky sections become effortless."
+        ]
+      },
+      {
+        "heading": "Managing Risk vs. Score Multipliers",
+        "paragraphs": [
+          "Almost every arcade classic tempts you with risky coins or combo extensions near hazards. Early in a run, collect everything safely to build your multiplier; once speed ramps up, treat survival as your primary score engine—staying alive for another thirty seconds almost always outscores a dangerous bonus grab."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "sports-games-timing-and-accuracy-tips-for-browser-play",
+    "category": "sports",
+    "title": "Browser Sports Games Guide: Timing Shots, Angles & Wind Physics",
+    "titleAr": "دليل ألعاب الرياضة في المتصفح: توقيت التسديد، الزوايا والفيزياء",
+    "excerpt": "From penalty shootouts to arcade basketball and alpine skiing, learn how power bars, swipe speed, and release angles determine every point.",
+    "excerptAr": "من ركلات الترجيح إلى كرة السلة والتزلج، تعرف على أسرار أشرطة القوة وزوايا الإطلاق في ألعاب الرياضة.",
+    "readingTime": "5 min read",
+    "publishedAt": "2026-11-23",
+    "author": "KYRAXO Editorial Team",
+    "relatedSlugs": ["penalty-kick-master", "free-throw-basketball", "stickman-dunk", "slalom-skiing"],
+    "keyTakeaways": [
+      "Aim for upper corners with 75–85% power in soccer penalty games to balance accuracy and keeper reaction time.",
+      "Watch goalkeeper or defender leans before committing to your final shot direction.",
+      "In mouse/touch swipe sports games, consistent arc length matters more than swiping as fast as possible."
+    ],
+    "sections": [
+      {
+        "heading": "Mastering Power Bars and Swipe Mechanics",
+        "paragraphs": [
+          "Browser sports games rely on two intuitive input systems: oscillating timing bars and mouse/touch flick gestures. In Penalty Kick Master and Free Throw Basketball Pro, rushing to 100% power often triggers wild inaccuracy. Aiming for the sweet spot around 80% power gives high velocity while keeping shot dispersion tight."
+        ]
+      },
+      {
+        "heading": "Reading Angles in Basketball and Soccer",
+        "paragraphs": [
+          "In basketball shooting challenges, high arcs increase your effective hoop target area—flat line-drive shots bounce off the front rim far more often. In penalty shootouts, vary your target between low corners and high side-netting so AI keepers cannot predict patterns across consecutive kicks."
+        ]
+      },
+      {
+        "heading": "Maintaining Flow in Downhill Racing Sports",
+        "paragraphs": [
+          "Timing games like Slalom Ski Alpine Rush reward smooth S-curves around gates rather than sharp last-second cuts, which bleed momentum. Initiate your turn as you pass each flag so you line up cleanly for the next gate down the slope."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "multiplayer-io-games-survival-and-territory-control",
+    "category": "multiplayer",
+    "title": "Territory & Arena .io Games: Early-Game Growth Without Getting Eliminated",
+    "titleAr": "أسرار ألعاب الحلبة والسيطرة على المساحات (.io): كيف تنمو بأمان",
+    "excerpt": "Survive the chaotic opening minute in arena and territory-capture browser games with smart edge play, trail protection, and opportunistic ambushes.",
+    "excerptAr": "تجنب الخروج المبكر في ألعاب الـ .io عبر استراتيجيات الأطراف، حماية المسار، واقتناص الفرص الذكية.",
+    "readingTime": "5 min read",
+    "publishedAt": "2026-11-22",
+    "author": "KYRAXO Editorial Team",
+    "relatedSlugs": ["paper-territory-io", "galaxy-battle-royale", "retro-snake-2077", "gravity-orbit-jump"],
+    "keyTakeaways": [
+      "Keep captures small and frequent during the first 60 seconds in territory games like Paper Territory.",
+      "Never leave a long exposed trail across the center of the arena when multiple opponents are nearby.",
+      "Use arena borders to guard one side of your flank during early-game resource farming."
+    ],
+    "sections": [
+      {
+        "heading": "The First-Minute Rule in Territory Games",
+        "paragraphs": [
+          "In Paper Territory: Hexa Conquest and similar territory-capture titles, greed is the #1 cause of instant elimination. Drawing a massive loop far outside your safe zone exposes a long vulnerable trail that any nearby rival can slice in half. Build your base steadily using compact, fast loops near your own border until you control enough space to spot approaching threats."
+        ]
+      },
+      {
+        "heading": "Edge Positioning in Arena Combat",
+        "paragraphs": [
+          "In fast survival arenas like Galaxy Battle Royale, hovering near the center puts you in crossfire from four directions at once. Farming energy and upgrades along the outer third of the map cuts incoming threat angles in half, letting you enter mid-game fights with superior speed or firepower."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "how-to-choose-best-browser-games-for-mobile-vs-pc",
+    "category": "casual",
+    "title": "Mobile vs. PC Browser Gaming: Picking Controls & Orientations That Feel Native",
+    "titleAr": "ألعاب المتصفح على الهاتف أم الحاسوب؟ كيف تختار الألعاب المناسبة لجهازك",
+    "excerpt": "A practical guide to portrait touch games, landscape action titles, keyboard shortcuts, and fullscreen optimization across phones, tablets, and desktops.",
+    "excerptAr": "دليل عملي لاختيار الألعاب المتوافقة مع شاشة الهاتف العمودية أو لوحة مفاتيح الحاسوب للحصول على أفضل تجربة لعب.",
+    "readingTime": "5 min read",
+    "publishedAt": "2026-11-21",
+    "author": "KYRAXO Editorial Team",
+    "relatedSlugs": ["cyber-dash", "tower-stack-neon", "stealth-nap", "aqua-spell-rescue"],
+    "keyTakeaways": [
+      "One-tap timing games and portrait puzzles feel completely native on smartphones during short commutes.",
+      "Keyboard-heavy shooters, racers, and 2-player duels shine on desktop laptops and external keyboards.",
+      "Use KYRAXO's Fullscreen toggle and device filters to match games cleanly to your screen orientation."
+    ],
+    "sections": [
+      {
+        "heading": "Why Control Design Matters More Than Graphics",
+        "paragraphs": [
+          "A great desktop game with twelve keyboard hotkeys can feel awkward when mapped to tiny on-screen touch buttons, while a crisp one-thumb timing game like Tower Stack Neon or Gravity Orbit Jump feels effortless on a phone. Matching the game's input design to your device transforms the experience."
+        ]
+      },
+      {
+        "heading": "Getting the Best Experience on Smartphones",
+        "paragraphs": [
+          "On mobile browsers, tap the Fullscreen button inside the KYRAXO game bar whenever available. Fullscreen hides the browser address bar, prevents accidental pull-to-refresh gestures while swiping downward, and gives touch controls generous breathing room. Adding KYRAXO to your home screen via PWA install also launches games in a clean app-like window."
+        ]
+      }
+    ]
+  }
+]

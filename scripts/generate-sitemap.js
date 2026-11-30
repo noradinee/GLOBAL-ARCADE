@@ -39,11 +39,17 @@ function buildXhtmlAlternates(basePath) {
   return links.join('\n');
 }
 
+const guides = JSON.parse(
+  fs.readFileSync(path.resolve(__dirname, '../src/data/guides.json'), 'utf-8')
+);
+
 const localizedStaticPages = [
   { path: '/', changefreq: 'daily', priority: '1.0' },
   { path: '/categories', changefreq: 'daily', priority: '0.9' },
   { path: '/trending', changefreq: 'daily', priority: '0.9' },
   { path: '/popular', changefreq: 'daily', priority: '0.9' },
+  { path: '/guides', changefreq: 'weekly', priority: '0.8' },
+  ...guides.map(g => ({ path: `/guides/${g.slug}`, changefreq: 'monthly', priority: '0.7' })),
   { path: '/about', changefreq: 'monthly', priority: '0.5' },
 ];
 

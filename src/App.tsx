@@ -30,6 +30,8 @@ const ContactPage = lazy(() => import('./pages/ContactPage').then(m => ({ defaul
 const PrivacyPolicyPage = lazy(() => import('./pages/PrivacyPolicyPage').then(m => ({ default: m.PrivacyPolicyPage })));
 const TermsPage = lazy(() => import('./pages/TermsPage').then(m => ({ default: m.TermsPage })));
 const CookiePolicyPage = lazy(() => import('./pages/CookiePolicyPage').then(m => ({ default: m.CookiePolicyPage })));
+const GuidesPage = lazy(() => import('./pages/GuidesPage').then(m => ({ default: m.GuidesPage })));
+const GuideDetailPage = lazy(() => import('./pages/GuideDetailPage').then(m => ({ default: m.GuideDetailPage })));
 const DiscoveryInboxPage = lazy(() => import('./pages/DiscoveryInboxPage').then(m => ({ default: m.DiscoveryInboxPage })));
 const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage').then(m => ({ default: m.AdminDashboardPage })));
 
@@ -62,6 +64,8 @@ const PrefixedLocaleRoutes: React.FC = () => {
       <Route path="categories" element={<CategoriesListPage />} />
       <Route path="trending" element={<TrendingPage />} />
       <Route path="popular" element={<PopularPage />} />
+      <Route path="guides" element={<GuidesPage />} />
+      <Route path="guides/:slug" element={<GuideDetailPage />} />
       <Route path="about" element={<AboutPage />} />
       <Route path="*" element={<HomePage />} />
     </Routes>
@@ -97,6 +101,8 @@ export const App: React.FC = () => {
                       <Route path="/categories" element={<CategoriesListPage />} />
                       <Route path="/trending" element={<TrendingPage />} />
                       <Route path="/popular" element={<PopularPage />} />
+                      <Route path="/guides" element={<GuidesPage />} />
+                      <Route path="/guides/:slug" element={<GuideDetailPage />} />
                       <Route path="/search" element={<SearchPage />} />
                       <Route path="/favorites" element={<FavoritesPage />} />
                       <Route path="/inbox" element={<DiscoveryInboxPage />} />

@@ -17,8 +17,20 @@
 - **Editing Status:** IDLE
 - **Work started:** 2026-11-26T18:55:00Z
 - **Last working agent:** Antigravity
-- **Last updated:** 2026-11-27T21:22:00Z
-- **Stage Status:** Enterprise `/admin` Control Center + Multilingual SEO (11 Languages) + GA4/GSC/AdSense Verified & Deployed Live (`https://kyraxo.com`, `AdminDashboardPage-BQd6dfhn.js`, `308/308` tests)
+- **Last updated:** 2026-11-30T22:27:00Z
+- **Stage Status:** AdSense Content Readiness & Editorial Guides Upgrade Deployed Live (`https://kyraxo.com`, `308/308` tests, `3,575` sitemap URLs)
+
+### AdSense Content Readiness & Editorial Guides Upgrade (2026-11-30)
+- **Trigger:** AdSense onboarding (`pub-1216297804150458`) rejected on Nov 28/30 with *"Meet AdSense program policies — Focus on your content (insufficient content / content quality)"*.
+- **Root-Cause Audit:** `3,108 / 3,274` games had `< 50` words of description (avg `43` words), no dedicated `/guides` editorial hub existed, and AdSense `<head>` tags also loaded on utility/404 routes (`/search`, `/favorites`, `/admin`).
+- **Implemented:**
+  - Created `src/data/guides.json` (10 original 600–850 word gaming strategy, WebGL/HTML5, kids safety, 2-player, and racing/puzzle guides with key takeaways & playable game links).
+  - Created `src/pages/GuidesPage.tsx` & `src/pages/GuideDetailPage.tsx`, wired into `src/App.tsx`, `src/components/common/Header.tsx`, `src/components/common/Footer.tsx`, and `src/pages/HomePage.tsx`.
+  - Created `src/utils/gameEditorial.ts` and wired it into `src/pages/GameDetailPage.tsx` so every `/game/:slug` page renders genre-specific gameplay overview, top 3 winning tips, and a full guide cross-link.
+  - Updated `server/index.js` with SSR pre-rendering for `/guides` & `/guides/:slug`, `/guides` in footer, and `stripAdSenseHeadTags()` on `/search`, `/favorites`, `/admin`, `/owner`, `/inbox`, and `404` responses.
+  - Updated `scripts/generate-sitemap.js` and regenerated `public/sitemap.xml` (`3,575` URLs).
+- **Verification & Live Deploy (after final edit):** `npx tsc --noEmit` (0 errors), `npm run build` (`22.47s`), `npm test` (`308/308 pass, 0 fail, 0 skipped`). Deployed to `135.181.197.174` (`global-arcade` restarted). Live HTTPS probes verified: `200 /api/health`, `200 /guides`, `200 /guides/how-html5-webgl-browser-games-work-without-downloads`, `200 /sitemap.xml` (`1,062,422` bytes), and `adsbygoogle.js` stripped from `/search`.
+- *Git status & deploy:* Deployed live and committed/pushed to `origin/main` on 2026-11-30.
 
 ### Latest Enterprise `/admin` Dashboard Upgrade (2026-11-27 — Night)
 - **Audit Findings Fixed:**
@@ -34,7 +46,7 @@
   - `SeoMonetizationTab.tsx` (`sitemap.xml`, IndexNow, `robots.txt`, `ads.txt`, 11-language hub quick links).
   - `InboxAuditTab.tsx` (Contact form inbox + Security Audit Logs stream).
 - **Verification & Deploy:** `npx tsc --noEmit` (0 errors), `npm run build` (`13.22s`), `npm test` (`308/308 pass`), live probes `200 /api/health`, `200 /admin`, `200 /admin/analytics`, `401 /api/admin/seo-status` (auth enforced). Added bot/crawler filter (`isBotUserAgent`) & deduplicated session counting in `server/telemetry-store.js` with separate `botActivity` feed surfaced in `SeoMonetizationTab.tsx`.
-- *Git status:* Uncommitted local changes in `server/{api-router.js,telemetry-store.js}`, `src/services/adminService.ts`, `src/pages/AdminDashboardPage.tsx`, `src/components/admin/{SiteExecutiveOverviewTab,SiteGamesManagerTab,SeoMonetizationTab,InboxAuditTab}.tsx`, and `HANDOFF.md` awaiting user approval for `git commit` / `git push`.
+- *Git status:* **COMMITTED & PUSHED** — commit `7adb144` (`feat(admin): enterprise control center with real SEO/catalog editor, bot filter, and inbox`). 9 files changed, 2742 insertions(+), 115 deletions(-). Pushed to `origin/main` on 2026-11-28.
 
 ### GA4 + GSC Indexing & Top-30 CTR Pass (2026-11-27 — Afternoon)
 - **Google Analytics (GA4 — `kyraxo`, Property `565081644`, 30 Oct – 26 Nov 2026):**
