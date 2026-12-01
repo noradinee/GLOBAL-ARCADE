@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useSearchParams } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
 import { gameService } from '../services/gameService';
 import { SEOHead } from '../components/common/SEOHead';
@@ -40,6 +40,8 @@ type SortOption = 'popular' | 'rating' | 'alphabetical';
 
 export const CategoryPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
+  const [searchParams] = useSearchParams();
+  const pageNum = Math.max(1, parseInt(searchParams.get('page') || '1', 10) || 1);
   const { t, lang, isRtl } = useLanguage();
   const [sortBy, setSortBy] = useState<SortOption>('popular');
   const [, setCatalogVersion] = useState(0);
@@ -97,11 +99,12 @@ export const CategoryPage: React.FC = () => {
   const categoryH1 = catSeo?.h1 || categoryName;
   const IconComponent = iconMap[category.icon] || Gamepad2;
 
-  const seoTitle = catSeo
+  const baseSeoTitle = catSeo
     ? catSeo.title
     : lang === 'ar'
       ? `${categoryName} — ألعاب مجانية اون لاين بدون تحميل | كايراكسو`
       : `Free Online ${category.name} — Play Browser Games (No Downloads) | KYRAXO`;
+  const seoTitle = pageNum > 1 ? `${baseSeoTitle} — Page ${pageNum}` : baseSeoTitle;
 
   const seoDescription = catSeo
     ? catSeo.desc
@@ -111,7 +114,8 @@ export const CategoryPage: React.FC = () => {
 
   const seoKeywords = catSeo?.keywords;
 
-  const canonicalUrl = `${window.location.origin}${localizePath(`/category/${category.slug}`, lang)}`;
+  const baseCanonical = `${window.location.origin}${localizePath(`/category/${category.slug}`, lang)}`;
+  const canonicalUrl = pageNum > 1 ? `${baseCanonical}?page=${pageNum}` : baseCanonical;
 
   // CollectionPage Schema.org structured data
   const collectionSchema = {

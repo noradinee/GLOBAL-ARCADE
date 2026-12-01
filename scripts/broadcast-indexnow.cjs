@@ -15,6 +15,8 @@ const KEY_LOCATION = `https://${HOST}/${KEY}.txt`;
 
 const gamesPath = path.resolve(__dirname, '../src/data/games.json');
 const games = JSON.parse(fs.readFileSync(gamesPath, 'utf8'));
+const guidesPath = path.resolve(__dirname, '../src/data/guides.json');
+const guides = fs.existsSync(guidesPath) ? JSON.parse(fs.readFileSync(guidesPath, 'utf8')) : [];
 
 const NON_EN_LANGS = ['ar', 'es', 'pt', 'fr', 'de', 'tr', 'id', 'ru', 'it', 'pl'];
 const CATEGORY_SLUGS = [
@@ -27,6 +29,7 @@ const urls = [
   `https://${HOST}/categories`,
   `https://${HOST}/trending`,
   `https://${HOST}/popular`,
+  `https://${HOST}/guides`,
   `https://${HOST}/about`,
   `https://${HOST}/terms`,
   `https://${HOST}/privacy`,
@@ -39,6 +42,16 @@ for (const lang of NON_EN_LANGS) {
   urls.push(`https://${HOST}/${lang}/categories`);
   urls.push(`https://${HOST}/${lang}/trending`);
   urls.push(`https://${HOST}/${lang}/popular`);
+  urls.push(`https://${HOST}/${lang}/guides`);
+}
+
+// Editorial Guides (EN + Localized)
+for (const guide of guides) {
+  if (!guide || !guide.slug) continue;
+  urls.push(`https://${HOST}/guides/${guide.slug}`);
+  for (const lang of NON_EN_LANGS) {
+    urls.push(`https://${HOST}/${lang}/guides/${guide.slug}`);
+  }
 }
 
 // English + Localized Categories (11 x 11)
@@ -78,11 +91,11 @@ for (const slug of PRIORITY_GSC_SLUGS) {
   }
 }
 
-// Top popular published games
+// Top popular & curated published games (up to 1,200 per batch; IndexNow supports 10,000/POST)
 const topGames = games
   .filter(g => g.status === 'published' || g.status === 'active')
   .sort((a, b) => (b.popularityScore || 0) - (a.popularityScore || 0))
-  .slice(0, 350);
+  .slice(0, 1200);
 
 topGames.forEach(g => {
   const u = `https://${HOST}/game/${g.slug}`;

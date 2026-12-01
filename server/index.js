@@ -169,6 +169,9 @@ function buildSsrFooterHtml(currentBaseRoute = '/') {
     <footer style="margin-top:60px;padding:32px 16px;border-top:1px solid #21262d;text-align:center;color:#64748b;font-size:13px;">
       <p>© ${new Date().getFullYear()} KYRAXO Gaming. All games are free to play in modern web browsers.</p>
       <p style="margin-top:8px;">
+        <a href="/categories" style="color:#94a3b8;margin:0 8px;">Categories</a> • 
+        <a href="/trending" style="color:#94a3b8;margin:0 8px;">Trending</a> • 
+        <a href="/popular" style="color:#94a3b8;margin:0 8px;">Popular</a> • 
         <a href="/guides" style="color:#94a3b8;margin:0 8px;">Gaming Guides</a> • 
         <a href="/about" style="color:#94a3b8;margin:0 8px;">About</a> • 
         <a href="/privacy" style="color:#94a3b8;margin:0 8px;">Privacy Policy</a> • 
@@ -263,7 +266,46 @@ function applyHeadMeta(html, { title, description, keywords, canonicalUrl, baseR
   return out;
 }
 
-function generateGamePreRenderHtml(game, gamesCatalog, ssrLang = 'en', localeSeo = null, catSeoEntry = null) {
+/**
+ * Selects a rotating window of neighboring games in the same category (or catalog fallback)
+ * so every game page links to distinct peers and forms a fully connected crawl graph.
+ */
+function selectRotatingRelatedGames(game, gamesCatalog, category, count = 12) {
+  const list = Array.isArray(gamesCatalog) ? gamesCatalog : [];
+  const sameCat = list.filter(g => g && (g.category || '').toLowerCase() === category);
+  const pool = sameCat.length > 1 ? sameCat : list;
+  const idx = pool.findIndex(g => g && g.slug === game.slug);
+  const start = idx >= 0 ? idx : 0;
+  const picked = [];
+  const seen = new Set([game.slug]);
+
+  for (let offset = 1; offset <= pool.length && picked.length < count; offset++) {
+    const candidate = pool[(start + offset) % pool.length];
+    if (candidate && candidate.slug && !seen.has(candidate.slug)) {
+      seen.add(candidate.slug);
+      picked.push(candidate);
+    }
+  }
+  if (picked.length < count && pool !== list) {
+    const globalIdx = Math.max(0, list.findIndex(g => g && g.slug === game.slug));
+    for (let offset = 1; offset <= list.length && picked.length < count; offset++) {
+      const candidate = list[(globalIdx + offset) % list.length];
+      if (candidate && candidate.slug && !seen.has(candidate.slug)) {
+        seen.add(candidate.slug);
+        picked.push(candidate);
+      }
+    }
+  }
+  return picked;
+}
+
+function findMatchingGuide(category, guidesList = []) {
+  if (!Array.isArray(guidesList) || guidesList.length === 0) return null;
+  const cat = (category || '').toLowerCase();
+  return guidesList.find(g => g && (g.category || '').toLowerCase() === cat) || guidesList[0];
+}
+
+function generateGamePreRenderHtml(game, gamesCatalog, ssrLang = 'en', localeSeo = null, catSeoEntry = null, guidesList = []) {
   const isAr = ssrLang === 'ar';
   const gameTitle = (isAr ? game.titleAr : game.title) || game.title || 'Play Online Game';
   const rawDesc = isAr ? (game.seoDescriptionAr || game.descriptionAr || game.description) : (game.seoDescription || game.description);
@@ -334,10 +376,11 @@ function generateGamePreRenderHtml(game, gamesCatalog, ssrLang = 'en', localeSeo
       </div>
     </div>`;
 
-  const related = gamesCatalog
-    .filter(g => g && g.slug !== game.slug && (g.category || '').toLowerCase() === category)
-    .slice(0, 12);
-  const fallbackRelated = related.length < 6 ? gamesCatalog.filter(g => g && g.slug !== game.slug).slice(0, 12) : related;
+  const fallbackRelated = selectRotatingRelatedGames(game, gamesCatalog, category, 12);
+  const matchedGuide = findMatchingGuide(category, guidesList);
+  const guideCrossLinkHtml = matchedGuide
+    ? `<p style="color:#cbd5e1;font-size:14px;line-height:1.7;margin-top:8px;"><strong>Strategy Guide:</strong> <a href="${buildLocalizedRelPath(`/guides/${encodeURIComponent(matchedGuide.slug)}`, ssrLang)}" style="color:#38bdf8;font-weight:bold;text-decoration:none;">${escapeHtml(isAr ? (matchedGuide.titleAr || matchedGuide.title) : matchedGuide.title)} &rarr;</a></p>`
+    : '';
 
   const relatedLinks = fallbackRelated.map(r => `
     <div style="background:#161b22;border:1px solid #21262d;border-radius:12px;padding:12px;">
@@ -381,6 +424,7 @@ function generateGamePreRenderHtml(game, gamesCatalog, ssrLang = 'en', localeSeo
             <li><strong>Safety & Play Mode:</strong> Sandboxed In-Browser Play, Zero Download Required</li>
           </ul>
           <p style="color:#cbd5e1;font-size:14px;line-height:1.7;margin-top:12px;">${escapeHtml(gameTitle)} is curated in our ${escapeHtml(catLabel)} catalog and tested for responsive controls across keyboard, mouse, and touchscreen devices. Focus on consistent rhythm in early levels and use Theatre or Fullscreen mode for an unobstructed view.</p>
+          ${guideCrossLinkHtml}
         </div>
 
         ${faqSection}
@@ -398,17 +442,46 @@ function generateGamePreRenderHtml(game, gamesCatalog, ssrLang = 'en', localeSeo
     ${buildSsrFooterHtml(`/game/${encodeURIComponent(game.slug)}`)}`;
 }
 
-function generateCategoryPreRenderHtml(catSlug, gamesInCat, catSeoEntry, ssrLang = 'en') {
+function generateCategoryPreRenderHtml(catSlug, gamesInCat, catSeoEntry, ssrLang = 'en', page = 1) {
+  const perPage = 60;
+  const totalPages = Math.max(1, Math.ceil(gamesInCat.length / perPage));
+  const safePage = Math.min(Math.max(1, Number(page) || 1), totalPages);
+  const startIdx = (safePage - 1) * perPage;
+  const pagedGames = gamesInCat.slice(startIdx, startIdx + perPage);
+
   const catName = getCatSeoField(catSeoEntry, 'name', ssrLang) || (catSlug.charAt(0).toUpperCase() + catSlug.slice(1));
-  const heading = getCatSeoField(catSeoEntry, 'h1', ssrLang) || `Free Online ${catName} Games`;
+  const baseHeading = getCatSeoField(catSeoEntry, 'h1', ssrLang) || `Free Online ${catName} Games`;
+  const heading = safePage > 1 ? `${baseHeading} — Page ${safePage}` : baseHeading;
   const intro = getCatSeoField(catSeoEntry, 'intro', ssrLang) || `Explore and play the top free online ${catName} games on KYRAXO. All games are instant browser games with no downloads required.`;
   const homeUrl = buildLocalizedRelPath('/', ssrLang);
-  const gameGrid = gamesInCat.slice(0, 60).map(g => `
+  const catBaseRel = buildLocalizedRelPath(`/category/${encodeURIComponent(catSlug)}`, ssrLang);
+
+  const gameGrid = pagedGames.map(g => `
     <div style="background:#161b22;border:1px solid #21262d;border-radius:12px;padding:12px;">
       <a href="${buildLocalizedRelPath(`/game/${encodeURIComponent(g.slug)}`, ssrLang)}" style="color:#ffffff;text-decoration:none;font-weight:bold;display:block;font-size:14px;margin-bottom:4px;">${escapeHtml(ssrLang === 'ar' ? (g.titleAr || g.title) : g.title)}</a>
       <span style="color:#38bdf8;font-size:11px;text-transform:capitalize;">${escapeHtml(g.category || catName)}</span>
     </div>
   `).join('');
+
+  let paginationHtml = '';
+  if (totalPages > 1) {
+    const pageHref = (p) => (p === 1 ? catBaseRel : `${catBaseRel}?page=${p}`);
+    const pageLinks = [];
+    if (safePage > 1) {
+      pageLinks.push(`<a href="${pageHref(safePage - 1)}" style="padding:8px 14px;background:#161b22;border:1px solid #30363d;border-radius:8px;color:#38bdf8;text-decoration:none;font-weight:bold;font-size:13px;">&larr; Previous</a>`);
+    }
+    for (let p = 1; p <= totalPages; p++) {
+      const isCurrent = p === safePage;
+      pageLinks.push(`<a href="${pageHref(p)}" style="padding:8px 12px;background:${isCurrent ? '#0284c7' : '#161b22'};border:1px solid ${isCurrent ? '#38bdf8' : '#30363d'};border-radius:8px;color:#ffffff;text-decoration:none;font-weight:bold;font-size:13px;"${isCurrent ? ' aria-current="page"' : ''}>${p}</a>`);
+    }
+    if (safePage < totalPages) {
+      pageLinks.push(`<a href="${pageHref(safePage + 1)}" style="padding:8px 14px;background:#161b22;border:1px solid #30363d;border-radius:8px;color:#38bdf8;text-decoration:none;font-weight:bold;font-size:13px;">Next &rarr;</a>`);
+    }
+    paginationHtml = `
+      <nav aria-label="Pagination" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:28px;">
+        ${pageLinks.join('')}
+      </nav>`;
+  }
 
   return `
     <header style="padding:16px 20px;background:#0d1117;border-bottom:1px solid #21262d;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
@@ -435,6 +508,7 @@ function generateCategoryPreRenderHtml(catSlug, gamesInCat, catSeoEntry, ssrLang
         <div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(200px, 1fr));gap:14px;">
           ${gameGrid}
         </div>
+        ${paginationHtml}
       </section>
       <section style="margin-top:40px;background:#161b22;border:1px solid #30363d;border-radius:16px;padding:24px;color:#cbd5e1;line-height:1.7;">
         <h2 style="font-size:20px;font-weight:bold;color:#ffffff;margin:0 0 12px;">About ${escapeHtml(catName)} Browser Games on KYRAXO</h2>
@@ -1307,7 +1381,7 @@ export function createProductionServer(options = {}) {
             }
 
             // Inject Crawlable Pre-Rendered HTML into #root
-            const preRendered = generateGamePreRenderHtml(game, gamesCatalog, ssrLang, activeLocaleSeo, catSeoEntry);
+            const preRendered = generateGamePreRenderHtml(game, gamesCatalog, ssrLang, activeLocaleSeo, catSeoEntry, guidesCatalog);
             html = html.replace('<div id="root"></div>', `<div id="root">${preRendered}</div>`);
 
             res.statusCode = 200;
@@ -1338,24 +1412,30 @@ export function createProductionServer(options = {}) {
           const catBaseRoute = `/category/${encodeURIComponent(catSlug)}`;
           const catUrl = buildLocalizedUrl(catBaseRoute, ssrLang);
 
+          // Refresh and filter catalog first for accurate pagination
+          refreshGamesCatalog();
+          const gamesInCat = gamesCatalog.filter(g => (g.category || '').toLowerCase() === catSlug.toLowerCase());
+          const rawPage = parseInt(parsedUrl.searchParams.get('page') || '1', 10);
+          const totalPages = Math.max(1, Math.ceil(gamesInCat.length / 60));
+          const safePage = Math.min(Math.max(1, Number.isFinite(rawPage) ? rawPage : 1), totalPages);
+          const effectiveTitle = safePage > 1 ? `${catTitle} — Page ${safePage}` : catTitle;
+          const effectiveCanonical = safePage > 1 ? `${catUrl}?page=${safePage}` : catUrl;
+
           html = applyHeadMeta(html, {
-            title: catTitle,
+            title: effectiveTitle,
             description: catDesc,
             keywords: catKeywords,
-            canonicalUrl: catUrl,
-            baseRoute: catBaseRoute,
+            canonicalUrl: effectiveCanonical,
+            baseRoute: safePage > 1 ? false : catBaseRoute,
             lang: ssrLang,
           });
 
-          // Refresh and filter catalog
-          refreshGamesCatalog();
-          const gamesInCat = gamesCatalog.filter(g => (g.category || '').toLowerCase() === catSlug.toLowerCase());
-
           // Inject Category CollectionPage & ItemList Schema Structured Data
-          const topInCat = gamesInCat.slice(0, 10);
+          const pageOffset = (safePage - 1) * 60;
+          const topInCat = gamesInCat.slice(pageOffset, pageOffset + 10);
           const itemListElements = topInCat.map((g, idx) => ({
             "@type": "ListItem",
-            "position": idx + 1,
+            "position": pageOffset + idx + 1,
             "name": ssrLang === 'ar' ? (g.titleAr || g.title) : g.title,
             "url": buildLocalizedUrl(`/game/${encodeURIComponent(g.slug)}`, ssrLang)
           }));
@@ -1365,9 +1445,9 @@ export function createProductionServer(options = {}) {
             "@graph": [
               {
                 "@type": "CollectionPage",
-                "name": catTitle,
+                "name": effectiveTitle,
                 "description": catDesc,
-                "url": catUrl,
+                "url": effectiveCanonical,
                 "inLanguage": ssrLang
               },
               {
@@ -1385,7 +1465,7 @@ export function createProductionServer(options = {}) {
           }
 
           // Inject Crawlable Pre-Rendered HTML into #root
-          const preRendered = generateCategoryPreRenderHtml(catSlug, gamesInCat, catSeoEntry, ssrLang);
+          const preRendered = generateCategoryPreRenderHtml(catSlug, gamesInCat, catSeoEntry, ssrLang, safePage);
           html = html.replace('<div id="root"></div>', `<div id="root">${preRendered}</div>`);
 
           res.statusCode = 200;

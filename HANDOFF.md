@@ -17,8 +17,21 @@
 - **Editing Status:** IDLE
 - **Work started:** 2026-11-26T18:55:00Z
 - **Last working agent:** Antigravity
-- **Last updated:** 2026-12-01T00:10:00Z
-- **Stage Status:** Sitemaps 100% Validated in GSC (`3,575` pages découvertes, 0 errors) & AdSense Content Readiness Deployed Live (`https://kyraxo.com`, `308/308` tests)
+- **Last updated:** 2026-12-01T01:13:00Z
+- **Stage Status:** Organic SEO Crawl-Graph, SSR Category Pagination & IndexNow Guides Upgrade Deployed Live (`https://kyraxo.com`, `309/309` tests, `1,498` IndexNow URLs `200 OK`)
+
+### Organic SEO Crawl Graph & Category Pagination Upgrade (2026-12-01)
+- **Root-Cause Findings:**
+  - `server/index.js` previously sliced `gamesCatalog.slice(0, 48)` on `/`, `gamesInCat.slice(0, 60)` on `/category/:slug`, and `slice(0, 12)` on every `/game/:slug` related section — leaving ~2,500+ games as HTML orphan pages with no crawlable internal link path.
+  - External web search (`"kyraxo.com" -site:kyraxo.com`) returned 0 backlinks/external mentions.
+  - `scripts/broadcast-indexnow.cjs` omitted `/guides` & `/guides/:slug` and capped at 350 games.
+- **Implemented:**
+  - `server/index.js`: Added `selectRotatingRelatedGames()` (deterministic cyclic peer links so all 3,274 games link across a connected crawl ring), `findMatchingGuide()` (pillar-cluster link from every `/game/:slug` to its matching `/guides/:slug`), SSR pagination (`?page=N`, 60 games/page, `<nav aria-label="Pagination">`, self-referencing `?page=N` canonical & title), and expanded `buildSsrFooterHtml()` with `/categories`, `/trending`, `/popular`, `/guides`.
+  - `src/pages/CategoryPage.tsx`: Synced CSR `<SEOHead>` title & canonical URL with `?page=N` when `pageNum > 1` so hydration matches SSR.
+  - `scripts/broadcast-indexnow.cjs`: Added `/guides` and all `guides.json` slugs across all 11 languages, and raised game batch to `1,200` published games.
+  - `tests/seo-keyword-planner.test.js`: Added test verifying category SSR `?page=2` pagination, self-referencing canonical, rotating related game links, and matching guide links.
+- **Verification & Live Deploy (after final edit):** `npx tsc --noEmit` (0 errors), `npm run build` (`23.05s`), `npm test` (**`309/309 pass, 0 fail, 0 skipped`**). Deployed to `135.181.197.174` (`global-arcade` restarted). Live HTTPS Googlebot probes verified: `200 /api/health` (`healthy`), `200 /category/racing` (links `?page=2`), `200 /category/racing?page=2` (Page 2 title + self-referencing `?page=2` canonical), and distinct rotating related games + guide links on `/game/aether-drive` and `/game/speed-racer-drift`. Ran `node scripts/broadcast-indexnow.cjs` -> `200 OK` (`1,498` URLs submitted to Bing, Yandex, Seznam, Naver).
+- *Git status & deploy:* Deployed live, IndexNow broadcasted, and committed/pushed to `origin/main` on 2026-12-01.
 
 ### Google Search Console & AdSense Content Breakthrough (2026-12-01)
 - **GSC Sitemap XML Fix:**

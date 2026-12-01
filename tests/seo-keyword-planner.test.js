@@ -169,3 +169,61 @@ test('SSR server injects localized titles, distinct hreflang alternates, html la
   assert.ok(gameEn.body.includes('"@type": "AggregateRating"'));
   assert.ok(gameEn.body.includes('"ratingValue": 4.6'));
 });
+
+test('SSR category pagination and rotating related games connect full catalog without orphan pages', async (t) => {
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ga-seo-crawl-'));
+  t.after(() => fs.rmSync(tempDir, { recursive: true, force: true }));
+
+  fs.mkdirSync(path.join(tempDir, 'data'), { recursive: true });
+  fs.mkdirSync(path.join(tempDir, 'src/data'), { recursive: true });
+  fs.copyFileSync(path.join(REPO_ROOT, 'index.html'), path.join(tempDir, 'index.html'));
+  fs.copyFileSync(path.join(REPO_ROOT, 'src/data/categorySeo.json'), path.join(tempDir, 'src/data/categorySeo.json'));
+  fs.copyFileSync(path.join(REPO_ROOT, 'src/data/seoTranslations.json'), path.join(tempDir, 'src/data/seoTranslations.json'));
+  fs.copyFileSync(path.join(REPO_ROOT, 'src/data/guides.json'), path.join(tempDir, 'src/data/guides.json'));
+
+  const racingGames = Array.from({ length: 65 }, (_, i) => ({
+    id: `race-${i + 1}`,
+    slug: `race-${i + 1}`,
+    title: `Race Game ${i + 1}`,
+    category: 'racing',
+    description: `Play Race Game ${i + 1} free online.`,
+    status: 'published',
+  }));
+  fs.writeFileSync(path.join(tempDir, 'src/data/games.json'), JSON.stringify(racingGames), 'utf8');
+
+  const { server, engine } = createProductionServer({
+    rootDir: tempDir,
+    adminPassword: 'test-password-123',
+    autoDiscover: false,
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const port = server.address().port;
+
+  t.after(async () => {
+    await engine.stop();
+    await new Promise((resolve) => server.close(resolve));
+  });
+
+  // Page 1 shows race-1..60 and pagination link to ?page=2
+  const catP1 = await getHtml(port, '/category/racing');
+  assert.equal(catP1.statusCode, 200);
+  assert.ok(catP1.body.includes('/game/race-1"'));
+  assert.ok(!catP1.body.includes('/game/race-65"'));
+  assert.ok(catP1.body.includes('/category/racing?page=2'));
+  assert.ok(catP1.body.includes('<link rel="canonical" href="https://kyraxo.com/category/racing" />'));
+
+  // Page 2 shows race-61..65 and self-referencing canonical ?page=2
+  const catP2 = await getHtml(port, '/category/racing?page=2');
+  assert.equal(catP2.statusCode, 200);
+  assert.ok(catP2.body.includes('/game/race-65"'));
+  assert.ok(!catP2.body.includes('/game/race-1"'));
+  assert.ok(catP2.body.includes('— Page 2</title>'));
+  assert.ok(catP2.body.includes('<link rel="canonical" href="https://kyraxo.com/category/racing?page=2" />'));
+
+  // Rotating related games: race-20 links to race-21..32 rather than repeating race-1..12, plus matching guide link
+  const g20 = await getHtml(port, '/game/race-20');
+  assert.equal(g20.statusCode, 200);
+  assert.ok(g20.body.includes('/game/race-25"'));
+  assert.ok(!g20.body.includes('/game/race-2"'));
+  assert.ok(g20.body.includes('/guides/mastering-browser-racing-games-drifting-physics-guide'));
+});
