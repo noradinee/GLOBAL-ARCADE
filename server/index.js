@@ -1229,7 +1229,7 @@ export function createProductionServer(options = {}) {
               pageTitle = game.seoTitleAr || `${gameTitle} — العب مجاناً اون لاين بدون تحميل | كايراكسو`;
               pageDesc = rawArDesc;
             } else if (ssrLang === 'en') {
-              pageTitle = game.seoTitle || `${gameTitle} — Play Free Online Browser Game | KYRAXO`;
+              pageTitle = game.seoTitle || `${gameTitle} — Play Free (No Download) | KYRAXO`;
               pageDesc = rawEnDesc;
             } else {
               const titleSuffix = (activeLocaleSeo && activeLocaleSeo.game && activeLocaleSeo.game.titleSuffix) || 'Play Free Online Browser Game';

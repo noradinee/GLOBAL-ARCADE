@@ -17,8 +17,19 @@
 - **Editing Status:** IDLE
 - **Work started:** 2026-11-26T18:55:00Z
 - **Last working agent:** Antigravity
-- **Last updated:** 2026-12-01T01:13:00Z
-- **Stage Status:** Organic SEO Crawl-Graph, SSR Category Pagination & IndexNow Guides Upgrade Deployed Live (`https://kyraxo.com`, `309/309` tests, `1,498` IndexNow URLs `200 OK`)
+- **Last updated:** 2026-12-01T01:40:00Z
+- **Stage Status:** GSC Top-10 Mobile CTR Optimization + Crawl-Graph & Sitemap Fix Deployed Live (`https://kyraxo.com`, `309/309` tests, `1,498` IndexNow URLs)
+
+### GSC Top-10 & Mobile CTR Optimization Pass (2026-12-01)
+- **Evidence from User GSC 28-Day Export:**
+  - Confirmed peak traffic on `2026-11-23` (`22` clicks, `639` imp) and `2026-11-24` (`17` clicks, `575` imp) dropped on `2026-11-25` (`0` clicks, `3` imp) directly matching `Explorée, actuellement non indexée` (`Première détection: 24/11/2026`).
+  - Device gap: Desktop `4.59%` CTR (`45/981` at pos `19.04`) vs Mobile `1.44%` CTR (`10/696` at pos `10.27`).
+  - Identified 13 proven Top-10 GSC games with missing `seoTitle` (`zombie-shooter-shooting-game` pos `1.67`, `reckless-drive-police-pursuit` pos `2.67`, `doctor-teeth-2` pos `3`, `car-defender` pos `3.67`, `real-flight-simulator` pos `4`, `the-stone-miner` pos `4.17`, `funny-shooter-2` pos `4.5`, `pilot-life` pos `4.8`, `green-battle` pos `5.5`, `spy-driver` pos `7.67`, plus `drive-mad-2`, `craft-and-mine`, `petdoku`).
+- **Implemented:**
+  - `src/data/games.json` & `src/data/starterGames.json`: Added concise (`49–58` char), high-CTR `seoTitle` & `seoDescription` targeting exact GSC click/impression queries (`unblocked`, `free online`, `no download`) across all 13 games.
+  - `server/index.js` & `src/pages/GameDetailPage.tsx`: Tightened default English game fallback `<title>` from `${title} — Play Free Online Browser Game | KYRAXO` to `${title} — Play Free (No Download) | KYRAXO` so key CTAs fit within Google Mobile truncation limits (~52 chars).
+- **Verification & Live Deploy:** `npx tsc --noEmit` (0 errors), `npm run build` (`12.08s`), `npm test` (**`309/309 pass, 0 fail, 0 skipped`**). Deployed to `135.181.197.174` (`global-arcade` restarted). Live HTTPS probes verified `200 /api/health` (`healthy`), updated `<title>` & `<meta description>` on `zombie-shooter-shooting-game`, `drive-mad-2`, `funny-shooter-2`, `petdoku`, and fallback `<title>` on `aether-drive`.
+- *Git status & deploy:* Deployed live and committed/pushed to `origin/main` on 2026-12-01.
 
 ### Organic SEO Crawl Graph & Category Pagination Upgrade (2026-12-01)
 - **Root-Cause Findings:**

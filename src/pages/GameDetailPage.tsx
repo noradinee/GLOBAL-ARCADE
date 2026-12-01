@@ -158,7 +158,7 @@ export const GameDetailPage: React.FC = () => {
       ? `${title} — العب مجاناً اون لاين (بديل ${benchmarkName} بدون تحميل) | كايراكسو`
       : `${title} — العب مجاناً اون لاين بدون تحميل | ألعاب كايراكسو`)
     : lang === 'en'
-      ? game.seoTitle || `${title} — Play Free Online Browser Game | KYRAXO`
+      ? game.seoTitle || `${title} — Play Free (No Download) | KYRAXO`
       : `${title} — ${localeSeo.game.titleSuffix} | KYRAXO`;
 
   const seoDescription = lang === 'ar'
