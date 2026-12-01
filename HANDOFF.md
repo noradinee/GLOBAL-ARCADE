@@ -17,10 +17,17 @@
 - **Editing Status:** IDLE
 - **Work started:** 2026-11-26T18:55:00Z
 - **Last working agent:** Antigravity
-- **Last updated:** 2026-11-30T22:50:00Z
-- **Stage Status:** AdSense Content Readiness & Editorial Guides Upgrade Fully Deployed Live (`https://kyraxo.com`, `308/308` tests, all key pages 400–687+ words, AdSense Resubmit ready)
+- **Last updated:** 2026-12-01T00:10:00Z
+- **Stage Status:** Sitemaps 100% Validated in GSC (`3,575` pages découvertes, 0 errors) & AdSense Content Readiness Deployed Live (`https://kyraxo.com`, `308/308` tests)
 
-### AdSense Content Readiness & Editorial Guides Upgrade (2026-11-30)
+### Google Search Console & AdSense Content Breakthrough (2026-12-01)
+- **GSC Sitemap XML Fix:**
+  - Audit of user GSC screenshots uncovered `Date non valide — 3072 instances` in `/sitemap.xml` caused by unformatted HTTP dates (`Thu, 21 May 2026...`) in game metadata.
+  - Implemented `formatLastmod()` in `scripts/generate-sitemap.js` enforcing strict ISO 8601 (`YYYY-MM-DD`).
+  - Regenerated `public/sitemap.xml` (`3,575` URLs) and deployed to `135.181.197.174`.
+  - **Live Verification in GSC:** Google Search Console re-processed `/sitemap.xml` on `1 déc. 2026` with status 🟢 **Opération effectuée** and **3,575 pages découvertes** (0 errors).
+- **Live URL Inspection:**
+  - GSC Live URL Test confirmed: 🟢 `Google a accès à cette URL` and `Disponibilité de la page: La page peut être indexée`.
 - **Trigger:** AdSense onboarding (`pub-1216297804150458`) rejected on Nov 28/30 with *"Meet AdSense program policies — Focus on your content (insufficient content / content quality)"*.
 - **Root-Cause Audit:** `3,108 / 3,274` games had `< 50` words of description (avg `43` words), `/about` was only 102 words, no dedicated `/guides` editorial hub existed, and AdSense `<head>` tags also loaded on utility/404 routes (`/search`, `/favorites`, `/admin`).
 - **Implemented:**

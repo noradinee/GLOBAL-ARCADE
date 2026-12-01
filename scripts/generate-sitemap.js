@@ -8,6 +8,17 @@ const __dirname = path.dirname(__filename);
 const BASE_URL = 'https://kyraxo.com';
 const today = new Date().toISOString().split('T')[0];
 
+function formatLastmod(dateStr) {
+  if (!dateStr) return today;
+  try {
+    const d = new Date(dateStr);
+    if (isNaN(d.getTime())) return today;
+    return d.toISOString().split('T')[0];
+  } catch {
+    return today;
+  }
+}
+
 const games = JSON.parse(
   fs.readFileSync(path.resolve(__dirname, '../src/data/games.json'), 'utf-8')
 );
@@ -113,7 +124,7 @@ for (const game of games) {
   if (game.status === 'published') {
     xml += `  <url>
     <loc>${BASE_URL}/game/${game.slug}</loc>
-    <lastmod>${game.releaseDate || today}</lastmod>
+    <lastmod>${formatLastmod(game.releaseDate)}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>\n`;
