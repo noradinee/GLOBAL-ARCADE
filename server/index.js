@@ -305,11 +305,172 @@ function findMatchingGuide(category, guidesList = []) {
   return guidesList.find(g => g && (g.category || '').toLowerCase() === cat) || guidesList[0];
 }
 
+const GENERIC_SEO_TAGS = new Set([
+  'no download', 'unblocked', 'html5 game', 'free online', 'instant play',
+  'browser game', 'classic web arcade games', 'online game', 'free games',
+  'play online', 'html5', 'webgl'
+]);
+
+function getSsrGenreEditorial(category, title, catLabel, isAr) {
+  const profiles = {
+    racing: {
+      overviewEn: `${title} brings responsive browser-based driving mechanics to both desktop keyboards and mobile touchscreens. Because HTML5 racers rely on momentum and clean cornering lines, smooth steering adjustments outperform abrupt turns when weaving through traffic or holding speed through tight hairpins.`,
+      overviewAr: `تقدّم لعبة ${title} تجربة قيادة سريعة ومباشرة في المتصفح على الحاسوب والهاتف. يمنحك التوجيه المتدرج تحكماً أفضل بكثير من الالتفاف المفاجئ في المنعطفات.`,
+      tipsEn: [
+        'Use quick rhythmic steering taps on keyboard racers to hold smooth curves without losing top speed.',
+        'Enter turns from the outside edge and clip the inside apex to carry higher exit velocity.',
+        'Keep your eyes focused ahead of your bumper to spot braking traffic and lane merges early.'
+      ],
+      tipsAr: [
+        'اضغط أزرار التوجيه بشكل متقطع وإيقاعي للحفاظ على استقرار السيارة.',
+        'ادخل المنعطف من الجهة الخارجية ثم اقترب من الحافة الداخلية للحفاظ على السرعة.',
+        'راقب حركة المرور في الثلث العلوي لتجنب التصادم المفاجئ.'
+      ],
+      controlsDesktop: 'Arrow Keys / WASD Steer & Brake • Space Nitro / Handbrake',
+      controlsMobile: 'Left / Right Tap Zones or Swipe Steering'
+    },
+    puzzle: {
+      overviewEn: `${title} challenges spatial awareness, pattern recognition, and forward planning right inside your browser. Unlike twitch arcade games, logic and placement puzzles reward taking an extra second to scan upcoming moves or chain reactions before committing.`,
+      overviewAr: `تختبر لعبة ${title} مهارات التركيز والتفكير المكاني والتخطيط المسبق مباشرة عبر المتصفح.`,
+      tipsEn: [
+        'Scan all upcoming pieces or colors before placing an easy move so you do not block large spaces.',
+        'Keep the center of the board open rather than creating isolated single-tile gaps.',
+        'Look for chain-reaction combos that clear multiple rows or clusters in one turn.'
+      ],
+      tipsAr: [
+        'راجع جميع القطع المتاحة قبل وضع أي قطعة صغيرة حتى لا تغلق المساحات الواسعة.',
+        'حافظ على وسط اللوحة مفتوحاً قدر الإمكان وتجنب الخانات المعزولة.',
+        'ابحث عن الحركات المتسلسلة لتصفية عدة صفوف دفعة واحدة.'
+      ],
+      controlsDesktop: 'Mouse Click / Drag to Place or Rotate • Arrow Keys where supported',
+      controlsMobile: 'Tap & Drag Tiles or Pieces Directly on Screen'
+    },
+    kids: {
+      overviewEn: `${title} offers family-friendly, sandboxed browser play designed for intuitive controls and creative engagement without installers or external chat rooms, helping younger players explore art, coordination, and gentle problem-solving safely.`,
+      overviewAr: `توفر لعبة ${title} تجربة لعب آمنة ومناسبة للعائلة والأطفال داخل المتصفح بدون تثبيت أو دردشة خارجية.`,
+      tipsEn: [
+        'Use Fullscreen mode on tablets or phones so younger players have larger tap targets.',
+        'Try level-based or creative modes for calm, structured play sessions.',
+        'Save favorite family titles using the bookmark button for quick access later.'
+      ],
+      tipsAr: [
+        'فعّل وضع ملء الشاشة على الهاتف أو التابلت لتكبير أزرار اللمس للأطفال.',
+        'ابدأ بالمراحل البسيطة لبناء الثقة والمتعة.',
+        'احفظ الألعاب المفضلة في المفضلة للوصول السريع لاحقاً.'
+      ],
+      controlsDesktop: 'Mouse Point, Click & Drag • Simple On-Screen Prompts',
+      controlsMobile: 'Single-Tap & Finger Drag Controls'
+    },
+    'two-player': {
+      overviewEn: `${title} is built for instant local head-to-head play on a single screen—no accounts or matchmaking queues required. Share one keyboard with split zones or alternate turns on touchscreens.`,
+      overviewAr: `صُممت لعبة ${title} للمنافسة المحلية المباشرة بين لاعبين على نفس الجهاز بدون حسابات أو تحميل.`,
+      tipsEn: [
+        'Agree on keyboard zones (WASD vs. Arrow keys) and keep palms clear of the laptop trackpad.',
+        'In turn-based board games, prioritize center control and corner stability over early captures.',
+        'Play best-of-three or best-of-five sets to balance out first-move advantage.'
+      ],
+      tipsAr: [
+        'وزّع أزرار اللعب بوضوح (WASD للاعب الأول والأسهم للثاني).',
+        'في الألعاب اللوحية ركّز على السيطرة على المركز والزوايا.',
+        'اعتمد نظام الأفضل من 3 أو 5 جولات لضمان منافسة عادلة.'
+      ],
+      controlsDesktop: 'Player 1: WASD + Space • Player 2: Arrow Keys + Enter',
+      controlsMobile: 'Split-Screen Touch Zones or Pass-and-Play Turns'
+    },
+    strategy: {
+      overviewEn: `${title} rewards tactical positioning, resource management, and long-term planning. Build cohesive defenses or unit synergies around natural chokepoints to handle escalating late-game waves.`,
+      overviewAr: `تعتمد لعبة ${title} على التخطيط التكتيكي وإدارة الموارد وتوزيع الوحدات بذكاء.`,
+      tipsEn: [
+        'Place area-damage or slowing units at sharp turns where targets stay in range longer.',
+        'Upgrade core defenses to higher tiers before spreading weak level-1 units across the map.',
+        'Pair crowd-control effects with high single-target damage for boss encounters.'
+      ],
+      tipsAr: [
+        'ضع الوحدات ذات الضرر الجماعي عند المنعطفات الحادة لزيادة مدة الاستهداف.',
+        'طوّر وحداتك الأساسية قبل نشر وحدات ضعيفة في كل مكان.',
+        'ادمج التبطيء مع الضرر العالي لهزيمة الزعماء.'
+      ],
+      controlsDesktop: 'Mouse Left-Click Select & Build • Number Hotkeys 1–5',
+      controlsMobile: 'Tap Grid Slots to Place, Upgrade & Trigger Abilities'
+    },
+    sports: {
+      overviewEn: `${title} captures quick-session sports competition using intuitive timing bars and flick mechanics. Consistent release angles and controlled 75–85% power shots produce higher scoring percentages.`,
+      overviewAr: `تقدّم لعبة ${title} منافسات رياضية سريعة في المتصفح عبر أشرطة التوقيت أو السحب الدقيق.`,
+      tipsEn: [
+        'Aim for controlled 80% power rather than maxing out the meter on every shot.',
+        'Watch defender or goalkeeper leans before committing to your target corner.',
+        'Keep touch or mouse swipes smooth and repeatable for consistent trajectory arcs.'
+      ],
+      tipsAr: [
+        'استهدف قوة تسديد متوازنة حول 80% لضمان الدقة.',
+        'راقب حركة الحارس أو المدافع قبل تحديد زاوية التسديد.',
+        'حافظ على حركة سحب سلسة ومتناسقة لضبط المسار.'
+      ],
+      controlsDesktop: 'Mouse Aim & Flick / Arrow Keys + Space Timing',
+      controlsMobile: 'Swipe Trajectory & Tap Power Timing'
+    },
+    multiplayer: {
+      overviewEn: `${title} drops you straight into fast-paced arena or territory competition where positioning and risk control decide survival. Playing patiently around map borders early builds momentum for mid-game clashes.`,
+      overviewAr: `تدخلك لعبة ${title} مباشرة في منافسات حلبة وسيطرة سريعة حيث يحدد التمركز فرص البقاء.`,
+      tipsEn: [
+        'Stay near outer borders early on to protect your flank while gathering upgrades.',
+        'Keep territory loops compact whenever rivals are visible nearby.',
+        'Retreat to safe zones immediately after scoring a big pickup or elimination.'
+      ],
+      tipsAr: [
+        'تحرّك قرب أطراف الخريطة في البداية لحماية ظهرك.',
+        'اجعل مسارات السيطرة قصيرة وسريعة عند اقتراب المنافسين.',
+        'تراجع إلى منطقتك الآمنة فور تحقيق مكسب كبير.'
+      ],
+      controlsDesktop: 'Mouse Cursor Steer / WASD Move • Space / Click Boost',
+      controlsMobile: 'Virtual Joystick Drag + Action Tap Button'
+    },
+    action: {
+      overviewEn: `${title} tests reaction speed, rhythm, and spatial awareness across escalating stages. Mastering small micro-movements and learning enemy attack patterns lets you survive longer and stack score multipliers.`,
+      overviewAr: `تختبر لعبة ${title} سرعة رد الفعل والإيقاع والانتباه البصري عبر مراحل متصاعدة التحدي.`,
+      tipsEn: [
+        'Use small, controlled micro-dodges rather than sweeping across the entire screen.',
+        'Prioritize staying alive over risky bonus pickups when hazards get dense.',
+        'Listen for audio cues and steady jump/fire rhythms in fast sequences.'
+      ],
+      tipsAr: [
+        'استخدم حركات تفادي صغيرة ودقيقة بدلاً من التحرك العشوائي.',
+        'اجعل البقاء أولوية على جمع النقاط الخطرة.',
+        'اعتمد على الإيقاع المنتظم في القفز أو الإطلاق.'
+      ],
+      controlsDesktop: 'WASD / Arrow Keys Move • Mouse Aim / Space Fire or Jump',
+      controlsMobile: 'On-Screen D-Pad / Swipe + Action Tap'
+    }
+  };
+
+  const p = profiles[category];
+  if (p) {
+    return {
+      overview: isAr ? p.overviewAr : p.overviewEn,
+      tips: isAr ? p.tipsAr : p.tipsEn,
+      controlsDesktop: p.controlsDesktop,
+      controlsMobile: p.controlsMobile
+    };
+  }
+  return {
+    overview: isAr
+      ? `تندرج لعبة ${title} ضمن مجموعة ألعاب ${catLabel} المختارة على منصة كايراكسو بتقنيات HTML5 و WebGL للعب الفوري.`
+      : `${title} belongs to KYRAXO's curated ${catLabel} lineup, running directly on HTML5 and WebGL standards so you can jump in, refine your timing over repeated runs, and track personal high scores locally.`,
+    tips: isAr
+      ? ['استخدم وضع ملء الشاشة للتركيز الأفضل.', 'استغل الجولة الأولى لفهم فيزياء اللعبة.', 'احفظ اللعبة في المفضلة للرجوع إليها سريعاً.']
+      : ['Switch to Theatre or Fullscreen mode for an unobstructed view of the action.', 'Use the opening round to learn core physics, hitboxes, and multiplier triggers.', 'Bookmark this title in Favorites to resume high-score runs quickly.'],
+    controlsDesktop: 'WASD / Arrow Keys & Mouse Click / Spacebar',
+    controlsMobile: 'Responsive Touch Tap, Swipe & Drag'
+  };
+}
+
 function generateGamePreRenderHtml(game, gamesCatalog, ssrLang = 'en', localeSeo = null, catSeoEntry = null, guidesList = []) {
   const isAr = ssrLang === 'ar';
   const gameTitle = (isAr ? game.titleAr : game.title) || game.title || 'Play Online Game';
-  const rawDesc = isAr ? (game.seoDescriptionAr || game.descriptionAr || game.description) : (game.seoDescription || game.description);
-  const gameDesc = (rawDesc || `Play ${gameTitle} online for free on KYRAXO. Instant browser play, no download needed.`).replace(/\s+/g, ' ').trim();
+  const rawFullDesc = isAr
+    ? (game.descriptionAr || game.seoDescriptionAr || game.description)
+    : (game.description || game.seoDescription);
+  const gameDesc = (rawFullDesc || `Play ${gameTitle} online for free on KYRAXO. Instant browser play, no download needed.`).replace(/\s+/g, ' ').trim();
   const category = (game.category || 'arcade').toLowerCase();
   const catLabel = getCatSeoField(catSeoEntry, 'name', ssrLang) || category;
   const gameMetaCopy = (localeSeo && localeSeo.game) || {};
@@ -319,67 +480,85 @@ function generateGamePreRenderHtml(game, gamesCatalog, ssrLang = 'en', localeSeo
   const catUrl = buildLocalizedRelPath(`/category/${encodeURIComponent(category)}`, ssrLang);
   const rawBench = isAr ? (game.benchmarkGameAr || game.benchmarkGame) : game.benchmarkGame;
 
+  const specificTags = Array.isArray(game.tags)
+    ? game.tags.filter(t => t && !GENERIC_SEO_TAGS.has(String(t).toLowerCase().trim())).slice(0, 6)
+    : [];
+  const editorial = getSsrGenreEditorial(category, gameTitle, catLabel, isAr);
+
+  const ratingLine = game.rating && game.ratingCount
+    ? `Rated <strong>${escapeHtml(String(game.rating))}/5.0</strong> across ${escapeHtml(String(game.ratingCount))} player reviews`
+    : `Curated ${escapeHtml(catLabel)} browser release`;
+  const tagNarrative = specificTags.length > 0
+    ? `Key gameplay themes in ${escapeHtml(gameTitle)} include <strong>${specificTags.map(t => escapeHtml(t)).join(', ')}</strong>.`
+    : `${escapeHtml(gameTitle)} delivers focused ${escapeHtml(catLabel)} pacing designed for quick browser sessions.`;
+  const releaseLabel = game.releaseDate ? ` • Catalog Date: ${escapeHtml(String(game.releaseDate).slice(0, 10))}` : '';
+
   const benchmarkBox = rawBench ? `
     <div style="background:#1e1b4b;border:1px solid #4338ca;border-radius:14px;padding:16px 20px;margin-bottom:24px;">
       <span style="color:#a5b4fc;font-size:12px;font-weight:bold;text-transform:uppercase;letter-spacing:1px;display:block;margin-bottom:4px;">🔥 Browser Alternative</span>
-      <h3 style="color:#ffffff;font-size:15px;margin:0 0 6px 0;">Looking for free games like ${escapeHtml(rawBench)}?</h3>
-      <p style="color:#c7d2fe;font-size:13px;line-height:1.6;margin:0;">${escapeHtml(gameTitle)} delivers fast, instant browser gameplay inspired by ${escapeHtml(rawBench)}. No downloads, zero storage footprint, and 100% free on both mobile and PC.</p>
+      <h3 style="color:#ffffff;font-size:15px;margin:0 0 6px 0;">Enjoy games like ${escapeHtml(rawBench)}?</h3>
+      <p style="color:#c7d2fe;font-size:13px;line-height:1.6;margin:0;">${escapeHtml(gameTitle)} offers instant browser gameplay inspired by ${escapeHtml(rawBench)} with zero installation required.</p>
     </div>` : '';
+
+  const gameInstructions = ((isAr ? game.instructionsAr : game.instructions) || game.instructions || `Use ${editorial.controlsDesktop} on desktop or ${editorial.controlsMobile} on mobile.`).trim();
 
   const controlsBox = `
     <div style="background:#161b22;border:1px solid #30363d;border-radius:16px;padding:20px;margin-bottom:24px;">
       <h2 style="font-size:18px;font-weight:bold;color:#38bdf8;margin-bottom:12px;">${escapeHtml(controlsHeading)}</h2>
-      <p style="color:#cbd5e1;font-size:14px;line-height:1.7;margin-bottom:14px;">${escapeHtml((isAr ? game.instructionsAr : game.instructions) || game.instructions || 'Master the gameplay with smooth, intuitive inputs on any device.')}</p>
+      <p style="color:#cbd5e1;font-size:14px;line-height:1.7;margin-bottom:14px;">${escapeHtml(gameInstructions)}</p>
       <div style="display:flex;gap:12px;flex-wrap:wrap;">
         <div style="background:#0d1117;border:1px solid #21262d;padding:8px 14px;border-radius:10px;font-size:13px;color:#e2e8f0;">
-          <strong style="color:#38bdf8;display:block;margin-bottom:4px;font-size:11px;text-transform:uppercase;">Desktop PC</strong>
-          <span><kbd style="background:#21262d;border:1px solid #30363d;padding:2px 6px;border-radius:4px;color:#00f2fe;font-family:monospace;font-size:11px;">WASD / Arrows</kbd> Move • <kbd style="background:#21262d;border:1px solid #30363d;padding:2px 6px;border-radius:4px;color:#00f2fe;font-family:monospace;font-size:11px;">Mouse / Space</kbd> Action</span>
+          <strong style="color:#38bdf8;display:block;margin-bottom:4px;font-size:11px;text-transform:uppercase;">Desktop</strong>
+          <span>${escapeHtml(editorial.controlsDesktop)}</span>
         </div>
         <div style="background:#0d1117;border:1px solid #21262d;padding:8px 14px;border-radius:10px;font-size:13px;color:#e2e8f0;">
-          <strong style="color:#38bdf8;display:block;margin-bottom:4px;font-size:11px;text-transform:uppercase;">Mobile & Tablet</strong>
-          <span><kbd style="background:#21262d;border:1px solid #30363d;padding:2px 6px;border-radius:4px;color:#a855f7;font-family:monospace;font-size:11px;">Touch Gestures</kbd> Tap, swipe, and drag directly on screen</span>
+          <strong style="color:#38bdf8;display:block;margin-bottom:4px;font-size:11px;text-transform:uppercase;">Mobile &amp; Tablet</strong>
+          <span>${escapeHtml(editorial.controlsMobile)}</span>
         </div>
       </div>
     </div>`;
 
+  const editorialSection = `
+    <section style="background:#161b22;border:1px solid #30363d;border-radius:16px;padding:20px;margin-bottom:24px;">
+      <h2 style="font-size:18px;font-weight:bold;color:#38bdf8;margin-bottom:10px;">${escapeHtml(gameTitle)} — Gameplay Breakdown &amp; Strategy</h2>
+      <p style="color:#cbd5e1;font-size:14px;line-height:1.7;margin-bottom:12px;">${tagNarrative} ${ratingLine}${releaseLabel}.</p>
+      <p style="color:#cbd5e1;font-size:14px;line-height:1.7;margin-bottom:14px;">${escapeHtml(editorial.overview)}</p>
+      <h3 style="font-size:15px;font-weight:bold;color:#ffffff;margin-bottom:8px;">Top Tips for ${escapeHtml(gameTitle)}</h3>
+      <ul style="color:#94a3b8;font-size:14px;line-height:1.75;margin:0;padding-left:20px;">
+        ${editorial.tips.map(tip => `<li>${escapeHtml(tip)}</li>`).join('')}
+      </ul>
+    </section>`;
+
   const faqSection = `
     <section style="background:#161b22;border:1px solid #30363d;border-radius:16px;padding:20px;margin-bottom:28px;">
-      <h2 style="font-size:18px;font-weight:bold;color:#38bdf8;margin-bottom:16px;">❓ Frequently Asked Questions (FAQ)</h2>
+      <h2 style="font-size:18px;font-weight:bold;color:#38bdf8;margin-bottom:14px;">Quick Answers About ${escapeHtml(gameTitle)}</h2>
       <details style="margin-bottom:12px;border-bottom:1px solid #21262d;padding-bottom:12px;" open>
-        <summary style="font-weight:bold;color:#ffffff;cursor:pointer;font-size:14px;">How do I play ${escapeHtml(gameTitle)} for free?</summary>
-        <p style="color:#94a3b8;font-size:13px;line-height:1.6;margin-top:8px;">You can play ${escapeHtml(gameTitle)} directly on KYRAXO in your web browser. No download, payment, or registration is required.</p>
+        <summary style="font-weight:bold;color:#ffffff;cursor:pointer;font-size:14px;">What is the goal in ${escapeHtml(gameTitle)}?</summary>
+        <p style="color:#94a3b8;font-size:13px;line-height:1.6;margin-top:8px;">${escapeHtml(gameDesc)} ${escapeHtml(gameInstructions)}</p>
       </details>
-      <details style="margin-bottom:12px;border-bottom:1px solid #21262d;padding-bottom:12px;">
-        <summary style="font-weight:bold;color:#ffffff;cursor:pointer;font-size:14px;">Can I play ${escapeHtml(gameTitle)} on mobile devices?</summary>
-        <p style="color:#94a3b8;font-size:13px;line-height:1.6;margin-top:8px;">Yes! ${escapeHtml(gameTitle)} is engineered with HTML5 technology to run smoothly on iPhone, iPad, Android smartphones, and desktop computers.</p>
+      <details style="margin-bottom:4px;">
+        <summary style="font-weight:bold;color:#ffffff;cursor:pointer;font-size:14px;">Which devices support ${escapeHtml(gameTitle)}?</summary>
+        <p style="color:#94a3b8;font-size:13px;line-height:1.6;margin-top:8px;">${escapeHtml(gameTitle)} runs in modern desktop and mobile browsers (${escapeHtml(editorial.controlsDesktop)} / ${escapeHtml(editorial.controlsMobile)}) without plugins or downloads.</p>
       </details>
-      <details style="margin-bottom:12px;border-bottom:1px solid #21262d;padding-bottom:12px;">
-        <summary style="font-weight:bold;color:#ffffff;cursor:pointer;font-size:14px;">Is ${escapeHtml(gameTitle)} unblocked at school or work?</summary>
-        <p style="color:#94a3b8;font-size:13px;line-height:1.6;margin-top:8px;">Yes, KYRAXO runs over secure HTTPS and requires no executable files or flash plugins, making it accessible on Chromebooks and restricted school/work networks.</p>
-      </details>
-      ${game.benchmarkGame ? `
-      <details style="margin-bottom:12px;">
-        <summary style="font-weight:bold;color:#ffffff;cursor:pointer;font-size:14px;">Is ${escapeHtml(gameTitle)} similar to ${escapeHtml(game.benchmarkGame)}?</summary>
-        <p style="color:#94a3b8;font-size:13px;line-height:1.6;margin-top:8px;">Yes, ${escapeHtml(gameTitle)} features core mechanics and fun challenges inspired by ${escapeHtml(game.benchmarkGame)} in an instant web browser format.</p>
-      </details>` : ''}
     </section>`;
+
+  const tagBadges = specificTags.length > 0
+    ? specificTags.map(t => `<span style="background:#21262d;color:#cbd5e1;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:bold;">#${escapeHtml(t)}</span>`).join('')
+    : '';
 
   const tagsSection = `
     <div style="margin-bottom:32px;">
-      <h3 style="font-size:13px;font-weight:bold;color:#64748b;margin-bottom:10px;text-transform:uppercase;letter-spacing:0.5px;">Tags & Categories</h3>
+      <h3 style="font-size:13px;font-weight:bold;color:#64748b;margin-bottom:10px;text-transform:uppercase;letter-spacing:0.5px;">Game Tags &amp; Genre</h3>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <a href="${catUrl}" style="background:#21262d;color:#cbd5e1;padding:5px 12px;border-radius:20px;font-size:12px;text-decoration:none;font-weight:bold;">#${escapeHtml(category)}</a>
-        <a href="${buildLocalizedRelPath('/trending', ssrLang)}" style="background:#21262d;color:#cbd5e1;padding:5px 12px;border-radius:20px;font-size:12px;text-decoration:none;font-weight:bold;">#TrendingGames</a>
-        <a href="${buildLocalizedRelPath('/popular', ssrLang)}" style="background:#21262d;color:#cbd5e1;padding:5px 12px;border-radius:20px;font-size:12px;text-decoration:none;font-weight:bold;">#FreeOnlineGames</a>
-        <a href="${buildLocalizedRelPath('/category/two-player', ssrLang)}" style="background:#21262d;color:#cbd5e1;padding:5px 12px;border-radius:20px;font-size:12px;text-decoration:none;font-weight:bold;">#2PlayerGames</a>
-        <a href="${buildLocalizedRelPath('/category/arcade', ssrLang)}" style="background:#21262d;color:#cbd5e1;padding:5px 12px;border-radius:20px;font-size:12px;text-decoration:none;font-weight:bold;">#BrowserGames</a>
+        <a href="${catUrl}" style="background:#1e293b;color:#38bdf8;padding:5px 12px;border-radius:20px;font-size:12px;text-decoration:none;font-weight:bold;">#${escapeHtml(category)}</a>
+        ${tagBadges}
       </div>
     </div>`;
 
   const fallbackRelated = selectRotatingRelatedGames(game, gamesCatalog, category, 12);
   const matchedGuide = findMatchingGuide(category, guidesList);
   const guideCrossLinkHtml = matchedGuide
-    ? `<p style="color:#cbd5e1;font-size:14px;line-height:1.7;margin-top:8px;"><strong>Strategy Guide:</strong> <a href="${buildLocalizedRelPath(`/guides/${encodeURIComponent(matchedGuide.slug)}`, ssrLang)}" style="color:#38bdf8;font-weight:bold;text-decoration:none;">${escapeHtml(isAr ? (matchedGuide.titleAr || matchedGuide.title) : matchedGuide.title)} &rarr;</a></p>`
+    ? `<p style="color:#cbd5e1;font-size:14px;line-height:1.7;margin-top:8px;"><strong>Related Editorial Guide:</strong> <a href="${buildLocalizedRelPath(`/guides/${encodeURIComponent(matchedGuide.slug)}`, ssrLang)}" style="color:#38bdf8;font-weight:bold;text-decoration:none;">${escapeHtml(isAr ? (matchedGuide.titleAr || matchedGuide.title) : matchedGuide.title)} &rarr;</a></p>`
     : '';
 
   const relatedLinks = fallbackRelated.map(r => `
@@ -414,16 +593,16 @@ function generateGamePreRenderHtml(game, gamesCatalog, ssrLang = 'en', localeSeo
         
         ${benchmarkBox}
 
+        ${editorialSection}
+
         ${controlsBox}
 
-        <div style="background:#161b22;border:1px solid #30363d;border-radius:16px;padding:20px;margin-bottom:28px;">
-          <h2 style="font-size:18px;font-weight:bold;color:#38bdf8;margin-bottom:12px;">Game Details & Player Notes</h2>
+        <div style="background:#161b22;border:1px solid #30363d;border-radius:16px;padding:20px;margin-bottom:24px;">
+          <h2 style="font-size:18px;font-weight:bold;color:#38bdf8;margin-bottom:10px;">Game Profile</h2>
           <ul style="color:#94a3b8;font-size:14px;line-height:1.8;margin:0;padding-left:20px;">
             <li><strong>Genre:</strong> <a href="${catUrl}" style="color:#38bdf8;text-decoration:none;text-transform:capitalize;">${escapeHtml(catLabel)}</a></li>
-            <li><strong>Platform:</strong> Browser Game (Desktop, iOS, Android, Tablet)</li>
-            <li><strong>Safety & Play Mode:</strong> Sandboxed In-Browser Play, Zero Download Required</li>
+            <li><strong>Player Rating:</strong> ${ratingLine}</li>
           </ul>
-          <p style="color:#cbd5e1;font-size:14px;line-height:1.7;margin-top:12px;">${escapeHtml(gameTitle)} is curated in our ${escapeHtml(catLabel)} catalog and tested for responsive controls across keyboard, mouse, and touchscreen devices. Focus on consistent rhythm in early levels and use Theatre or Fullscreen mode for an unobstructed view.</p>
           ${guideCrossLinkHtml}
         </div>
 

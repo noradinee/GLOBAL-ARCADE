@@ -17,8 +17,19 @@
 - **Editing Status:** IDLE
 - **Work started:** 2026-11-26T18:55:00Z
 - **Last working agent:** Antigravity
-- **Last updated:** 2026-12-01T01:51:00Z
-- **Stage Status:** GSC Top-10 & Insights Winners CTR Optimization + Crawl-Graph & Sitemap Fix Deployed Live (`https://kyraxo.com`, `309/309` tests, `1,498` IndexNow URLs)
+- **Last updated:** 2026-12-03T12:30:00Z
+- **Stage Status:** GSC Failed-Validation Root-Cause Fix (Unique Game SSR Content + Cleaned Benchmarks) Deployed Live (`https://kyraxo.com`, `309/309` tests, ready for `Lancer une nouvelle validation`)
+
+### GSC Validation Failure Root-Cause Fix: Anti-Boilerplate Unique Game SSR & Benchmark Cleanup (2026-12-03)
+- **Root-Cause Audit of 27 Failed GSC Validation URLs (`boomer-bomber`, `slot-demon`, `fruit-blade-slicer`, `pet-care-puppy`, `drunken-duel`, `laser-mirror-puzzle`, etc.):**
+  - Previously, `generateGamePreRenderHtml()` in `server/index.js` rendered only `13–19` unique words (`description`) inside ~415 words of identical template boilerplate (identical 4-question FAQ + identical Controls + identical Player Notes), while `gameEditorial.ts` was only rendered client-side.
+  - Additionally, `49` catalog entries (including `10` kids titles like `pet-care-puppy`) carried mismatched `benchmarkGame` / tag values (e.g., `"Need for Speed & Asphalt 9"` on non-racing kids games).
+- **Implemented:**
+  - `src/data/games.json` & `src/data/starterGames.json`: Cleaned `49` mismatched `benchmarkGame` entries and `18` mismatched tag arrays using word-boundary genre verification.
+  - `server/index.js`: Upgraded `generateGamePreRenderHtml()` with `getSsrGenreEditorial()` (category-tailored gameplay overview, 3 strategy tips, and category-specific Desktop/Mobile controls), dynamic per-game theme/tag narrative (`specificTags`, `rating/ratingCount`, `releaseDate`), concise game-specific 2-item FAQ, and non-generic tag badges.
+- **Verification & Live Deploy:** `npx tsc --noEmit` (0 errors), `npm run build` (`29.37s`), `npm test` (**`309/309 pass, 0 fail, 0 skipped`**). Deployed to `135.181.197.174` (`global-arcade` restarted). Live Googlebot HTTPS probes verified `200 /api/health` (`healthy`), `413–508` words with unique strategy/controls and zero mismatched `Need for Speed` leaks across `boomer-bomber` (445w), `slot-demon` (478w), `fruit-blade-slicer` (426w), `pet-care-puppy` (413w), `drunken-duel` (508w), `laser-mirror-puzzle` (486w), `/ar` (448w), `/fr` (439w). Ran `node scripts/broadcast-indexnow.cjs` -> `200 OK` (`1,498` URLs).
+- **Ready for Action:** Click **`LANCER UNE NOUVELLE VALIDATION`** in Google Search Console (`Explorée, actuellement non indexée`).
+- *Git status & deploy:* Deployed live, IndexNow broadcasted, and committed/pushed to `origin/main` on 2026-12-03.
 
 ### GSC Top-10 & Insights Winners CTR Optimization Pass (2026-12-01)
 - **Evidence from User GSC 28-Day Export & Insights:**
