@@ -154,8 +154,8 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ featuredGame, customFeat
       <div className="absolute top-0 left-0 right-0 h-1 bg-dark-800/80 overflow-hidden z-20">
         <div
           key={`bar-${currentIndex}`}
-          className={`h-full bg-gradient-to-r from-brand-purple via-brand-cyan to-brand-neon ${
-            isPaused ? '' : 'animate-progressBar'
+          className={`h-full w-full origin-left rtl:origin-right bg-gradient-to-r from-brand-purple via-brand-cyan to-brand-neon ${
+            isPaused ? 'scale-x-0' : 'animate-progressBar'
           }`}
           style={{
             animationDuration: '5500ms',
@@ -165,11 +165,11 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ featuredGame, customFeat
         />
       </div>
 
-      <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-8">
+      <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-8 lg:min-h-[320px]">
         {/* Left Content Column */}
-        <div className="max-w-2xl flex flex-col items-start gap-4">
+        <div className="w-full max-w-2xl flex flex-col items-start gap-4">
           {/* Featured Pill & 3D Tag */}
-          <div className="flex items-center flex-wrap gap-2.5">
+          <div className="flex items-center flex-wrap gap-2.5 min-h-[60px] sm:min-h-[28px] content-start">
             <div className="flex items-center gap-2 px-3.5 py-1 rounded-full bg-gradient-to-r from-brand-purple/30 to-brand-cyan/20 border border-brand-purple/40 text-brand-cyan text-xs font-bold uppercase tracking-wider shadow-sm">
               <Sparkles className="w-3.5 h-3.5 text-brand-neon animate-pulse" />
               <span>{activeBadge}</span>
@@ -191,7 +191,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ featuredGame, customFeat
           {/* Title with smooth fade */}
           <h2
             key={`title-${activeGame.slug}`}
-            className="text-3xl sm:text-4xl md:text-5xl font-black text-white tracking-tight leading-tight animate-fadeIn"
+            className="text-3xl sm:text-4xl md:text-5xl font-black text-white tracking-tight leading-tight line-clamp-2 min-h-[4.75rem] sm:min-h-[5.6rem] md:min-h-[6.25rem] animate-fadeIn"
           >
             {title}
           </h2>
@@ -199,13 +199,13 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ featuredGame, customFeat
           {/* Description */}
           <p
             key={`desc-${activeGame.slug}`}
-            className="text-sm sm:text-base text-slate-300 line-clamp-3 leading-relaxed animate-fadeIn"
+            className="text-sm sm:text-base text-slate-300 line-clamp-3 leading-relaxed min-h-[4.5rem] animate-fadeIn"
           >
             {description}
           </p>
 
           {/* Value Prop Badges */}
-          <div className="flex flex-wrap items-center gap-2.5 py-1 text-xs text-slate-300 font-semibold">
+          <div className="flex flex-wrap items-center gap-2.5 py-1 text-xs text-slate-300 font-semibold min-h-[68px] sm:min-h-[36px] content-start">
             <span className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 font-bold shadow-sm">
               <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
               <span>{activeGame.rating || 4.9} ★ {isAr ? 'أعلى تقييم' : 'Top Rated'}</span>
@@ -286,18 +286,22 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ featuredGame, customFeat
           </Link>
 
           {/* Quick Mini Thumbs Strip below card */}
-          <div className="flex items-center justify-center gap-1.5 mt-4 max-w-full overflow-x-auto py-1 px-2 no-scrollbar">
+          <div className="flex items-center justify-center gap-0.5 mt-3 max-w-full overflow-x-auto py-1 px-2 no-scrollbar">
             {curatedList.map((item, idx) => (
               <button
                 key={`dot-${item.game.slug}`}
                 onClick={() => setCurrentIndex(idx)}
                 aria-label={`Go to slide ${idx + 1}: ${item.game.title}`}
-                className={`transition-all rounded-full ${
-                  idx === currentIndex
-                    ? 'w-7 h-2 bg-gradient-to-r from-brand-purple to-brand-cyan shadow-sm'
-                    : 'w-2 h-2 bg-dark-700 hover:bg-slate-400'
-                }`}
-              />
+                className="min-w-[24px] min-h-[24px] flex items-center justify-center px-1 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-cyan"
+              >
+                <span
+                  className={`block transition-all rounded-full ${
+                    idx === currentIndex
+                      ? 'w-7 h-2 bg-gradient-to-r from-brand-purple to-brand-cyan shadow-sm'
+                      : 'w-2 h-2 bg-dark-600 hover:bg-slate-400'
+                  }`}
+                />
+              </button>
             ))}
           </div>
         </div>

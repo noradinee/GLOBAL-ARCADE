@@ -1,24 +1,15 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
-import { gameService } from './services/gameService';
 import './index.css';
 
 /**
- * Boot sequence:
- * The production bundle freezes `src/data/games.json` at build time, so any game
- * published after the last build would be invisible. Load the live server-side
- * catalog first (falling back silently to the bundled snapshot when unavailable)
- * so the very first render already reflects the current production catalog.
+ * Render immediately from the bundled starter catalog so FCP/LCP stay fast;
+ * `gameService` refreshes the live server catalog in the background on idle
+ * (or on demand when a route needs a game outside the starter slice).
  */
-async function bootstrap() {
-  await gameService.refreshCatalog();
-
-  ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
-    <React.StrictMode>
-      <App />
-    </React.StrictMode>
-  );
-}
-
-bootstrap();
+ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>
+);

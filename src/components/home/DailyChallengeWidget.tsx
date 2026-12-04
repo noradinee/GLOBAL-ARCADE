@@ -19,9 +19,9 @@ export const DailyChallengeWidget: React.FC = () => {
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="text-base sm:text-lg font-black text-white">
+              <h2 className="text-base sm:text-lg font-black text-white">
                 {lang === 'ar' ? 'تحديات اليوم والجوائز' : 'Daily Challenges & Quests'}
-              </h3>
+              </h2>
               <span className="px-2 py-0.5 rounded-full bg-brand-purple/20 text-brand-cyan text-[11px] font-bold border border-brand-purple/30">
                 {completedCount} / {challenges.length} Done
               </span>
@@ -64,14 +64,14 @@ export const DailyChallengeWidget: React.FC = () => {
             >
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <h4 className="text-xs font-bold text-white flex items-center gap-1.5">
+                  <h3 className="text-xs font-bold text-white flex items-center gap-1.5">
                     {c.completed ? (
                       <CheckCircle2 className="w-4 h-4 text-brand-emerald" />
                     ) : (
                       <Sparkles className="w-3.5 h-3.5 text-brand-cyan" />
                     )}
                     <span>{title}</span>
-                  </h4>
+                  </h3>
                   <span className="text-[10px] font-mono text-brand-neon font-bold flex items-center gap-0.5">
                     <Zap className="w-3 h-3 text-brand-neon" />
                     +{c.xpReward} XP

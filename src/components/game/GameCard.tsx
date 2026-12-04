@@ -76,7 +76,7 @@ const GameCardComponent: React.FC<GameCardProps> = ({ game, priority = false }) 
               <span>{lang === 'ar' ? 'حصري للمنصة' : 'ORIGINAL'}</span>
             </span>
           ) : game.trending ? (
-            <span className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-brand-rose text-white shadow-md">
+            <span className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-700 text-white shadow-md">
               <Flame className="w-3 h-3" />
               <span>HOT</span>
             </span>
@@ -119,7 +119,7 @@ const GameCardComponent: React.FC<GameCardProps> = ({ game, priority = false }) 
             <span>{game.rating?.toFixed(1) || '4.8'}</span>
           </div>
 
-          <span className="text-[11px] text-slate-500 font-medium">
+          <span className="text-[11px] text-slate-400 font-medium">
             {game.ratingCount ? `${game.ratingCount.toLocaleString()} plays` : 'Free Play'}
           </span>
         </div>

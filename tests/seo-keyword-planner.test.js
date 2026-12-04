@@ -75,6 +75,7 @@ test('index.html uses Keyword Planner optimized title, og-banner.png, and preser
   assert.ok(html.includes('ca-pub-1216297804150458'), 'Must preserve AdSense publisher account meta/script');
   assert.ok(html.includes('G-32GLYY3LKL'), 'Must preserve GA4 tag');
   assert.ok(html.includes('<link rel="canonical" href="https://kyraxo.com/" />'), 'Must preserve root canonical');
+  assert.ok(html.includes('https://img.gamepix.com'), 'Must preserve GamePix CDN hint');
   assert.ok(fs.existsSync(path.join(REPO_ROOT, 'public/og-banner.png')), 'public/og-banner.png must exist');
 });
 

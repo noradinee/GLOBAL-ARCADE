@@ -51,14 +51,15 @@ export const CategoryBar: React.FC<CategoryBarProps> = ({ categories, activeSlug
               to={localizePath(`/category/${cat.slug}`, lang)}
               className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all border ${
                 isActive
-                  ? 'bg-brand-purple text-white border-brand-purple shadow-glow-purple'
+                  ? 'bg-brand-violet text-white border-brand-violet shadow-glow-purple'
                   : 'bg-dark-900/90 text-slate-300 hover:text-white border-dark-800 hover:border-dark-700 hover:bg-dark-850'
               }`}
             >
               {cat.thumbnail ? (
                 <img
                   src={cat.thumbnail}
-                  alt={title}
+                  alt=""
+                  aria-hidden="true"
                   className="w-5 h-5 rounded-md object-cover border border-white/20 shadow-sm group-hover:scale-105 transition-transform"
                   loading="lazy"
                 />

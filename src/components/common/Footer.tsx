@@ -78,7 +78,7 @@ export const Footer: React.FC = () => {
           {/* Brand Col */}
           <div className="lg:col-span-2 space-y-4">
             <Link to={localizePath('/', lang)} className="flex items-center gap-3">
-              <img src="/logo.svg" alt="KYRAXO" className="w-9 h-9" />
+              <img src="/logo.svg" alt="" aria-hidden="true" className="w-9 h-9" />
               <span className="text-2xl font-black text-white tracking-wider">
                 {lang === 'ar' ? 'كايراكسو' : 'KYRAXO'}
               </span>
@@ -86,7 +86,7 @@ export const Footer: React.FC = () => {
             <p className="text-sm text-slate-400 leading-relaxed max-w-sm">
               {t.footer.description}
             </p>
-            <div className="pt-2 text-xs text-slate-500">
+            <div className="pt-2 text-xs text-slate-400">
               {t.footer.disclaimer}
             </div>
           </div>
@@ -204,7 +204,7 @@ export const Footer: React.FC = () => {
         </div>
 
         {/* Bottom bar */}
-        <div className="border-t border-dark-800 mt-6 pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-4">
+        <div className="border-t border-dark-800 mt-6 pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 gap-4">
           <p>© {new Date().getFullYear()} KYRAXO. {t.footer.copyright}</p>
           <div className="flex items-center gap-1">
             <span>Built with precision for gamers globally</span>

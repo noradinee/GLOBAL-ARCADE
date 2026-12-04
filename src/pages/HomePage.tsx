@@ -186,7 +186,7 @@ export const HomePage: React.FC = () => {
             onClick={() => setActiveTab('all')}
             className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 whitespace-nowrap transition-all ${
               activeTab === 'all'
-                ? 'bg-brand-purple text-white shadow-glow-purple'
+                ? 'bg-brand-violet text-white shadow-glow-purple'
                 : 'bg-dark-850 text-slate-400 hover:text-white hover:bg-dark-800'
             }`}
           >
@@ -201,7 +201,7 @@ export const HomePage: React.FC = () => {
             onClick={() => setActiveTab('kids')}
             className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 whitespace-nowrap transition-all ${
               activeTab === 'kids'
-                ? 'bg-brand-emerald text-white shadow-glow-emerald'
+                ? 'bg-emerald-700 text-white shadow-glow-emerald'
                 : 'bg-dark-850 text-slate-400 hover:text-emerald-400 hover:bg-dark-800'
             }`}
           >
@@ -231,7 +231,7 @@ export const HomePage: React.FC = () => {
             onClick={() => setActiveTab('trending')}
             className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 whitespace-nowrap transition-all ${
               activeTab === 'trending'
-                ? 'bg-brand-rose text-white shadow-glow-rose'
+                ? 'bg-rose-700 text-white shadow-glow-rose'
                 : 'bg-dark-850 text-slate-400 hover:text-rose-400 hover:bg-dark-800'
             }`}
           >
@@ -243,7 +243,7 @@ export const HomePage: React.FC = () => {
             onClick={() => setActiveTab('two-player')}
             className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 whitespace-nowrap transition-all ${
               activeTab === 'two-player'
-                ? 'bg-brand-cyan text-white shadow-glow-cyan'
+                ? 'bg-cyan-700 text-white shadow-glow-cyan'
                 : 'bg-dark-850 text-slate-400 hover:text-cyan-400 hover:bg-dark-800'
             }`}
           >
@@ -255,7 +255,7 @@ export const HomePage: React.FC = () => {
             onClick={() => setActiveTab('racing')}
             className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 whitespace-nowrap transition-all ${
               activeTab === 'racing'
-                ? 'bg-brand-amber text-white shadow-glow-amber'
+                ? 'bg-amber-700 text-white shadow-glow-amber'
                 : 'bg-dark-850 text-slate-400 hover:text-amber-400 hover:bg-dark-800'
             }`}
           >
@@ -267,7 +267,7 @@ export const HomePage: React.FC = () => {
             onClick={() => setActiveTab('puzzle')}
             className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 whitespace-nowrap transition-all ${
               activeTab === 'puzzle'
-                ? 'bg-brand-purple text-white shadow-glow-purple'
+                ? 'bg-brand-violet text-white shadow-glow-purple'
                 : 'bg-dark-850 text-slate-400 hover:text-purple-400 hover:bg-dark-800'
             }`}
           >
@@ -373,6 +373,7 @@ export const HomePage: React.FC = () => {
 
               <Link
                 to={localizePath('/categories', lang)}
+                aria-label={`${t.home.viewAll} — ${t.home.allCategories}`}
                 className="flex items-center gap-1.5 text-xs font-bold text-brand-cyan hover:text-brand-purple transition-colors bg-brand-cyan/10 hover:bg-brand-cyan/20 px-3.5 py-1.5 rounded-xl border border-brand-cyan/20"
               >
                 <span>{t.home.viewAll}</span>
@@ -395,7 +396,8 @@ export const HomePage: React.FC = () => {
                       {cat.thumbnail ? (
                         <img
                           src={cat.thumbnail}
-                          alt={name}
+                          alt=""
+                          aria-hidden="true"
                           className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                           loading="lazy"
                         />
@@ -410,9 +412,9 @@ export const HomePage: React.FC = () => {
                       </span>
                     </div>
                     <div className="p-3 text-center flex-1 flex flex-col justify-center bg-dark-900/90">
-                      <h3 className="font-black text-xs sm:text-sm text-white group-hover:text-brand-cyan transition-colors truncate">
+                      <h2 className="font-black text-xs sm:text-sm text-white group-hover:text-brand-cyan transition-colors truncate">
                         {name}
-                      </h3>
+                      </h2>
                       <span className="text-[10px] text-slate-400 font-medium mt-0.5">
                         {lang === 'ar' ? `${count} لعبة` : `${count} Games`}
                       </span>
@@ -565,7 +567,8 @@ export const HomePage: React.FC = () => {
               </div>
 
               <Link
-                to="/popular"
+                to={localizePath('/popular', lang)}
+                aria-label={`${t.home.viewAll} — ${t.home.popularGames}`}
                 className="flex items-center gap-1 text-xs font-bold text-brand-cyan hover:text-brand-purple transition-colors"
               >
                 <span>{t.home.viewAll}</span>
@@ -595,6 +598,7 @@ export const HomePage: React.FC = () => {
 
               <Link
                 to={localizePath('/categories', lang)}
+                aria-label={`${t.home.viewAll} — ${t.home.allCategories}`}
                 className="flex items-center gap-1 text-xs font-bold text-brand-cyan hover:text-brand-purple transition-colors"
               >
                 <span>{t.home.viewAll}</span>
@@ -617,7 +621,8 @@ export const HomePage: React.FC = () => {
                       <div className="w-full aspect-[16/10] rounded-xl overflow-hidden mb-3 relative bg-dark-950">
                         <img
                           src={cat.thumbnail}
-                          alt={name}
+                          alt=""
+                          aria-hidden="true"
                           className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                           loading="lazy"
                         />
@@ -632,7 +637,7 @@ export const HomePage: React.FC = () => {
                       <h3 className="font-bold text-sm text-white group-hover:text-brand-cyan transition-colors truncate">
                         {name}
                       </h3>
-                      <span className="text-[11px] text-slate-500 font-medium">
+                      <span className="text-[11px] text-slate-400 font-medium">
                         {count} {t.category.gamesCount}
                       </span>
                     </div>
@@ -660,7 +665,7 @@ export const HomePage: React.FC = () => {
               </div>
             </div>
 
-            <GameGrid games={allGames} showInFeedAds={true} />
+            <GameGrid games={allGames} showInFeedAds={true} initialLimit={12} batchSize={24} />
           </section>
 
           {/* SECTION 8: Editorial Platform Guide & Quality Standards (AdSense & Search Content Depth) */}
@@ -688,7 +693,7 @@ export const HomePage: React.FC = () => {
                 </p>
               </div>
               <div className="bg-dark-850/70 border border-dark-800 rounded-2xl p-4 space-y-2">
-                <h3 className="font-bold text-brand-purple">
+                <h3 className="font-bold text-purple-400">
                   {lang === 'ar' ? 'بيئة تشغيل معزولة وفحص أمني مستمر' : 'Sandboxed Runtime & Curation Checks'}
                 </h3>
                 <p className="text-slate-400 text-xs leading-relaxed">

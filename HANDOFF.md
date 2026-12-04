@@ -15,10 +15,36 @@
 - **Current branch:** main
 - **Active Editor:** None
 - **Editing Status:** IDLE
-- **Work started:** 2026-11-26T18:55:00Z
+- **Work started:** 2026-12-04T01:19:00Z
 - **Last working agent:** Antigravity
-- **Last updated:** 2026-12-03T12:30:00Z
-- **Stage Status:** GSC Failed-Validation Root-Cause Fix (Unique Game SSR Content + Cleaned Benchmarks) Deployed Live (`https://kyraxo.com`, `309/309` tests, ready for `Lancer une nouvelle validation`)
+- **Last updated:** 2026-12-04T02:02:00Z
+- **Stage Status:** PageSpeed Mobile Performance & Accessibility Pass (AdSense-Safe) Deployed Live (`https://kyraxo.com`, Mobile `77 / 100 / 100 / 100` & `2/2`, CLS `0` Mobile & Desktop, `309/309` tests, committed & pushed to `origin/main`)
+
+### PageSpeed Mobile Performance & Accessibility Pass (AdSense-Safe, 2026-12-04)
+- **Strict AdSense Preservation Constraint:** Per user instruction, **zero** changes were made to Google AdSense (`ca-pub-1216297804150458` script/meta, `AdSlot.tsx`, `adsConfig.json`, `adService.ts`, `public/ads.txt`, `stripAdSenseHeadTags()`), Google Analytics (`G-32GLYY3LKL`), Google FundingChoices CMP, or editorial content depth.
+- **Root Causes Identified from PageSpeed Insights (`https://kyraxo.com/`, Baseline Mobile Perf 47 / A11y 89):**
+  - `src/main.tsx` blocked `ReactDOM.createRoot(...).render(...)` on `await gameService.refreshCatalog()` (`990.5 KiB` `/api/catalog/games` fetch), delaying FCP (`4.6 s`) and LCP (`18.8 s`) on Mobile 4G.
+  - `gameService.refreshCatalog()` did not set `isFullLoaded = true` or notify `catalogListeners`, causing `loadFullCatalog()` to download `catalog-data-*.js` (`994.3 KiB`) a second time on top of `/api/catalog/games`.
+  - `index.html` loaded `https://img.gamepix.com` preconnect with `crossorigin` while `<img>` tags fetch without CORS.
+  - `progressBar` animated `width` (non-composited), and Accessibility had `261` contrast failures (`bg-brand-purple`/`bg-brand-rose` with white text, `text-slate-500` on dark backgrounds, `text-brand-purple` heading on `dark-850/70`), skipped heading levels (`<h3>` under `<h1>`), `12` redundant `alt` attributes, identical `View All` link labels, and `8x8px` hero dot targets.
+- **Implemented & Deployed Live (`135.181.197.174` / `global-arcade`):**
+  - `src/main.tsx`: Mount `<App />` synchronously from `starterGames.json` (`352` games, all `12` featured games included) without blocking first render on `/api/catalog/games`.
+  - `src/services/gameService.ts`: Deduplicated `refreshCatalog()` and `loadFullCatalog()` (try `/api/catalog/games` once, mark `isFullLoaded = true`, notify `catalogListeners`, and fall back to `import('../data/games.json')` only when `/api/catalog/games` fails).
+  - `index.html`: Switched Google Fonts to `display=optional` (eliminating `0.124` Mobile font-swap CLS) and simplified `https://img.gamepix.com` hint to `dns-prefetch`.
+  - `src/index.css` & `src/components/home/HeroBanner.tsx`: Converted `progressBar` animation to GPU-composited `transform: scaleX(...)` (`origin-left rtl:origin-right`), stabilized hero container min-heights (`lg:min-h-[320px]`, `min-h-[60px] sm:min-h-[28px]` pills, `line-clamp-2 min-h-[4.75rem] sm:min-h-[5.6rem] md:min-h-[6.25rem]` title, `min-h-[4.5rem]` description, `min-h-[68px] sm:min-h-[36px]` value badges), and expanded hero slide indicator button hit areas to `>= 24x24px`.
+  - `src/pages/HomePage.tsx`, `src/components/game/GameCard.tsx`, `src/components/home/CategoryBar.tsx`, `src/components/home/DailyChallengeWidget.tsx`, `src/components/common/Footer.tsx`: Upgraded WCAG AA contrast (`text-slate-500` -> `text-slate-400`, `bg-brand-rose` -> `bg-rose-700`, `bg-brand-purple` white-text pills -> `bg-brand-violet`, active tab `-700` shades, `text-brand-purple` editorial heading -> `text-purple-400`), fixed sequential heading levels (`<h2>` in featured categories and `DailyChallengeWidget`), set `alt=""` on `12` decorative/redundant images adjacent to text inside links, added descriptive `aria-label` on `View All` links, and reduced Section 7 initial `GameGrid` limit from `24` to `12` (retaining `showInFeedAds={true}`).
+  - `tests/seo-keyword-planner.test.js`: Added assertions verifying `https://img.gamepix.com` CDN hint while preserving AdSense & GA4 checks.
+- **Verification Checklist & Evidence (Run After Final Edit & Live Deploy):**
+  - `npx tsc --noEmit`: **PASS** (`0` errors)
+  - `npm run build`: **PASS** (`21.80s`, `dist/index.html` `4.34 kB`, `dist/assets/index-DAAq199P.js`)
+  - `node scripts/verify-build-optimizations.cjs`: **PASS** (`catalog-data in index.html?: false`, `catalog-starter in index.html?: true`, `img.gamepix.com preconnect?: true`, `IntersectionObserver` & `loadFullCatalog` present)
+  - `npm test`: **PASS** (**`309/309 pass, 0 fail, 0 skipped`**)
+  - Remote backup created at `/opt/global-arcade/backups/pre-pagespeed-20261204/`, deployed `index.html`, `dist/index.html`, and `dist/assets/*` to `/opt/global-arcade` and `global-arcade:/app/`, restarted container cleanly.
+  - Live HTTPS verification (`https://kyraxo.com`): `200 /api/health` (`healthy`, `3274` games), `200 /` (`index-DAAq199P.js`, `ca-pub-1216297804150458`, `display=optional`), `200 /ads.txt` (`39535` bytes), `200 /assets/index-DAAq199P.js` (`290701` bytes).
+  - **Live PageSpeed Insights Final Verification (`https://pagespeed.web.dev/analysis/https-kyraxo-com/um5al4dqdlh5m1fyqzt8qv?form_factor=mobile`, `2026-12-04 02:00:50 UTC`):**
+    - **Mobile:** Performance **`77`** (was `47`), Accessibility **`100`** (was `89`), Best Practices **`100`**, SEO **`100`**, Agentic Browsing **`2/2`** (was `1/2`) | FCP **`1.5 s`** (was `4.6 s`), LCP **`6.4 s`** (was `18.8 s`), TBT **`80 ms`** (was `510 ms`), **CLS `0`** (`0.000`), Speed Index **`2.0 s`** (was `6.4 s`).
+    - **Desktop:** Performance **`91`**, Accessibility **`100`** (was `90`), Best Practices **`81`** (1 third-party AdSense `lidar.js` deprecated `unload` listener warning), SEO **`100`**, Agentic Browsing **`2/2`** | FCP **`0.4 s`**, LCP **`1.5 s`**, TBT **`170 ms`**, **CLS `0`**, Speed Index **`0.7 s`**.
+  - Git commit / push: Committed & pushed to `origin/main` on 2026-12-04 (user-approved).
 
 ### GSC Validation Failure Root-Cause Fix: Anti-Boilerplate Unique Game SSR & Benchmark Cleanup (2026-12-03)
 - **Root-Cause Audit of 27 Failed GSC Validation URLs (`boomer-bomber`, `slot-demon`, `fruit-blade-slicer`, `pet-care-puppy`, `drunken-duel`, `laser-mirror-puzzle`, etc.):**

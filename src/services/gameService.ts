@@ -6,8 +6,15 @@ import categoriesData from '../data/categories.json';
 let allGames = starterGames as Game[];
 let isFullLoaded = false;
 let fullLoadPromise: Promise<Game[]> | null = null;
+let refreshPromise: Promise<boolean> | null = null;
 const catalogListeners = new Set<(games: Game[]) => void>();
 const allCategories = categoriesData as GameCategory[];
+
+function notifyCatalogListeners(): void {
+  catalogListeners.forEach((cb) => {
+    try { cb(allGames); } catch (e) { console.error(e); }
+  });
+}
 
 /**
  * A game is publicly visible when its status is the canonical `published` value
@@ -50,6 +57,9 @@ export const gameService = {
   /**
    * Lazily loads the full 3,200+ game catalog in the background so the initial
    * page load and First Contentful Paint remain ultra-fast (<200ms).
+   * Tries the live `/api/catalog/games` snapshot first and falls back to the
+   * bundled `games.json` chunk only if the API is unavailable, avoiding a
+   * duplicate ~1 MB catalog download.
    */
   async loadFullCatalog(): Promise<Game[]> {
     if (isFullLoaded) return allGames;
@@ -57,17 +67,22 @@ export const gameService = {
 
     fullLoadPromise = (async () => {
       try {
+        const refreshed = await this.refreshCatalog();
+        if (refreshed && isFullLoaded) {
+          return allGames;
+        }
+
         const fullModule = await import('../data/games.json');
         const list = (fullModule.default || fullModule) as Game[];
         if (Array.isArray(list) && list.length > allGames.length) {
           allGames = list;
           isFullLoaded = true;
-          catalogListeners.forEach((cb) => {
-            try { cb(allGames); } catch (e) { console.error(e); }
-          });
+          notifyCatalogListeners();
         }
       } catch (err) {
         console.warn('[CATALOG] Deferred full catalog dynamic load skipped:', err);
+      } finally {
+        fullLoadPromise = null;
       }
       return allGames;
     })();
@@ -82,27 +97,37 @@ export const gameService = {
    * Never throws — a failed refresh keeps the last known catalog.
    */
   async refreshCatalog(): Promise<boolean> {
-    try {
-      const response = await fetch('/api/catalog/games', {
-        headers: { Accept: 'application/json' },
-        credentials: 'include',
-      });
-      if (!response.ok) return false;
-      const payload = await response.json();
-      const games = Array.isArray(payload?.games) ? payload.games : null;
-      if (!games || games.length === 0) return false;
-      // Preserve bundled games if server returns an older/smaller snapshot
-      if (games.length < allGames.length) {
-        const serverSlugs = new Set(games.map((g: any) => g.slug));
-        const missing = allGames.filter(g => !serverSlugs.has(g.slug));
-        allGames = [...games, ...missing] as Game[];
-      } else {
-        allGames = games as Game[];
+    if (refreshPromise) return refreshPromise;
+
+    refreshPromise = (async () => {
+      try {
+        const response = await fetch('/api/catalog/games', {
+          headers: { Accept: 'application/json' },
+          credentials: 'include',
+        });
+        if (!response.ok) return false;
+        const payload = await response.json();
+        const games = Array.isArray(payload?.games) ? payload.games : null;
+        if (!games || games.length === 0) return false;
+        // Preserve bundled games if server returns an older/smaller snapshot
+        if (games.length < allGames.length) {
+          const serverSlugs = new Set(games.map((g: any) => g.slug));
+          const missing = allGames.filter(g => !serverSlugs.has(g.slug));
+          allGames = [...games, ...missing] as Game[];
+        } else {
+          allGames = games as Game[];
+        }
+        isFullLoaded = true;
+        notifyCatalogListeners();
+        return true;
+      } catch {
+        return false;
+      } finally {
+        refreshPromise = null;
       }
-      return true;
-    } catch {
-      return false;
-    }
+    })();
+
+    return refreshPromise;
   },
 
   /** Returns the currently loaded catalog snapshot (bundled or live). */
